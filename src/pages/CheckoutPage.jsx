@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { ArrowRight, Check, ChevronLeft, ClipboardList, LoaderCircle, LockKeyhole, Store, Truck } from 'lucide-react';
+import { ArrowRight, Check, ChevronLeft, LoaderCircle, Store, Truck } from 'lucide-react';
 import Header from '../components/layout/Header';
 import EmptyCart from '../components/cart/EmptyCart';
 import OrderSummary from '../components/checkout/OrderSummary';
 import { useCart } from '../context/CartContext';
 import { validateCheckout } from '../utils/checkoutValidation';
 import { submitOrder } from '../services/orderService';
+import { isStatic } from '../services/dataSource';
 import { createUUID } from '../utils/identifiers';
 import { useMenu } from '../context/MenuContext';
 import MenuState from '../components/ui/MenuState';
@@ -85,21 +86,26 @@ export default function CheckoutPage() {
   }
 
   return <>
-    <div className="masthead masthead--compact"><Header compact /></div>
+    <Header compact />
     <main id="main-content" className="flow-page checkout-page" tabIndex={-1}>
-      <Link className="back-link" to="/cart"><ArrowRight size={18} aria-hidden="true" />العودة إلى السلة</Link>
-      <div className="section-heading"><div><p className="section-eyebrow">خطوة صغيرة… وطلبك جاهز للمراجعة</p><h1><ClipboardList aria-hidden="true" />إتمام الطلب</h1></div></div>
+      <div className="flow-head cloth">
+        <div className="flow-title">
+          <Link className="back-link" to="/cart"><ArrowRight size={18} aria-hidden="true" />العودة إلى السلة</Link>
+          <h1>إتمام الطلب</h1>
+        </div>
+        <ol className="checkout-progress" aria-label="خطوات الطلب"><li className="is-done"><span><Check size={16} strokeWidth={3} aria-hidden="true" /></span>السلة</li><li aria-current="step"><span>٢</span>بيانات الطلب</li><li><span>٣</span>التأكيد</li></ol>
+      </div>
+      <div className="flow-body">
       {loading || menuError ? <MenuState /> : !items.length ? <EmptyCart /> : <>
-        <ol className="checkout-progress" aria-label="خطوات الطلب"><li><Check size={15} aria-hidden="true" />السلة</li><li aria-current="step"><span>٢</span>بيانات الطلب</li><li><span>٣</span>التأكيد</li></ol>
         {!orderingAvailable && <p className="store-availability-notice" role="alert">{!store?.isOpen ? 'المطعم مغلق حاليًا، يمكنك تصفح المنيو ولكن لا يمكن إرسال طلب جديد.' : 'استقبال الطلبات متوقف حاليًا. يمكنك تصفح المنيو والمحاولة لاحقًا.'}</p>}
+          {isStatic && <p className="store-availability-notice" role="note">نسخة تجريبية: الطلب من الموقع لسا مش مفعّل، وما رح يوصل للمطعم.</p>}
           <form ref={formRef} className="checkout-layout checkout-form" noValidate onSubmit={handleSubmit} aria-busy={isSubmitting}>
             <fieldset disabled={isSubmitting} className="checkout-form-fields">
               <fieldset className="fulfillment-fieldset"><legend>كيف بتحب تستلم طلبك؟</legend><div className="fulfillment-options">
                 {[{ value: 'pickup', label: 'استلام من المطعم', description: 'استلم طلبك بنفسك', Icon: Store }, { value: 'delivery', label: 'توصيل', description: 'على العنوان اللي بتحدده', Icon: Truck }].map(({ value, label, description, Icon }) => <label key={value} className={`fulfillment-option ${values.fulfillmentType === value ? 'is-active' : ''}`}>
-                  <input type="radio" name="fulfillmentType" value={value} checked={values.fulfillmentType === value} disabled={!store?.[`${value}Enabled`]} onChange={updateField} /><Icon size={25} aria-hidden="true" /><strong>{label}</strong><small>{description}</small><span className="fulfillment-check" aria-hidden="true">{values.fulfillmentType === value && <Check size={12} />}</span>
+                  <input type="radio" name="fulfillmentType" value={value} checked={values.fulfillmentType === value} disabled={!store?.[`${value}Enabled`]} onChange={updateField} /><Icon size={30} aria-hidden="true" /><strong>{label}</strong><small>{description}</small><span className="fulfillment-check" aria-hidden="true">{values.fulfillmentType === value && <Check size={16} strokeWidth={3} />}</span>
                 </label>)}
               </div>{errorFor('fulfillmentType')}</fieldset>
-              <div className="checkout-form-divider" />
               <div className="checkout-fields-heading"><h2>بياناتك</h2><span>بدون حساب، بكل بساطة</span></div>
               <div className="checkout-field"><label htmlFor="customer-name">الاسم <span aria-hidden="true">*</span></label><input id="customer-name" name="name" type="text" autoComplete="name" maxLength={120} value={values.name} onChange={updateField} placeholder="اسمك الكريم" required aria-invalid={!!errors.name} aria-describedby={errors.name ? 'error-name' : undefined} />{errorFor('name')}</div>
               <div className="checkout-field"><label htmlFor="customer-phone">رقم الهاتف <span aria-hidden="true">*</span></label><input id="customer-phone" name="phone" type="tel" inputMode="tel" dir="ltr" autoComplete="tel" maxLength={32} value={values.phone} onChange={updateField} placeholder="0599 123 456" required aria-invalid={!!errors.phone} aria-describedby={errors.phone ? 'phone-hint error-phone' : 'phone-hint'} /><span className="checkout-field-hint" id="phone-hint">رقم محلي، أو مع المقدمة الدولية ‎+970 أو ‎+972.</span>{errorFor('phone')}</div>
@@ -111,10 +117,11 @@ export default function CheckoutPage() {
               {unavailableItems.length > 0 && <p className="checkout-submit-error" role="alert">أحد الأصناف غير متوفر حاليًا. <Link to="/cart">ارجع إلى السلة</Link> واحذفه حتى تكمل طلبك.</p>}
               {submitError && <div ref={errorSummary} className="checkout-submit-error" role="alert" tabIndex={-1}>{submitError}</div>}
               {!methodEnabled && <p className="checkout-submit-error" role="alert">طريقة الاستلام المختارة غير متاحة حاليًا. اختر الطريقة الأخرى إذا كانت متاحة.</p>}
-              <div className="checkout-submit"><button className="primary-button" type="submit" disabled={isSubmitting || unavailableItems.length > 0 || !orderingAvailable || !methodEnabled}>{isSubmitting ? <><LoaderCircle className="checkout-spinner" size={20} aria-hidden="true" />جارٍ إرسال طلبك…</> : <>تأكيد الطلب<ChevronLeft size={20} aria-hidden="true" /></>}</button><p><LockKeyhole size={13} aria-hidden="true" />تأكيد مباشر للطلب، بدون دفع إلكتروني</p></div>
+              <div className="checkout-submit"><button className="primary-button" type="submit" disabled={isSubmitting || unavailableItems.length > 0 || !orderingAvailable || !methodEnabled}>{isSubmitting ? <><LoaderCircle className="checkout-spinner" size={20} aria-hidden="true" />جارٍ إرسال طلبك…</> : <>{isStatic ? 'تجربة الطلب' : 'تأكيد الطلب'}<ChevronLeft size={20} aria-hidden="true" /></>}</button><p>{isStatic ? 'طلب تجريبي، ما بينبعت للمطعم' : 'تأكيد مباشر للطلب، بدون دفع إلكتروني'}</p></div>
             </div>
           </form>
       </>}
+      </div>
     </main>
   </>;
 }
