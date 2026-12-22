@@ -95,6 +95,14 @@ MENU/
 
 ---
 
+## المنيو الثابت (الوضع الافتراضي)
+
+الموقع يعمل حاليًا بدون قاعدة بيانات. عدّل الأصناف والأسعار من `src/data/products.js`، والأقسام من `src/data/categories.js`، والعروض من `src/data/offers.js`، وحالة المطعم من `src/data/store.js`، وضع الصور في `public/images/`.
+
+في هذا الوضع **لا تصل الطلبات إلى المطعم**: صفحة الطلب تجريبية وتوضّح ذلك للزبون. ولوحة الإدارة تحتاج الخادم وقاعدة البيانات، وتعديلاتها لا تظهر في المنيو الثابت.
+
+عند تجهيز قاعدة البيانات، ضع `VITE_DATA_SOURCE=api` في ملف `.env` ثم أعد تشغيل Vite أو البناء. أما النشر الموحّد (`SERVE_FRONTEND=true`) فيستخدم قاعدة البيانات والطلبات الحقيقية تلقائيًا.
+
 ## Local development
 
 Use Node.js 22.12 or later and npm. The root npm workspace installs both the frontend and backend from the root lockfile.
