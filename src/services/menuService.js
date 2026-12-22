@@ -1,5 +1,12 @@
 import { apiRequest } from './apiClient.js';
 import { getStore } from './storeService.js';
+import { isStatic } from './dataSource.js';
+import { categories } from '../data/categories.js';
+import { products } from '../data/products.js';
+import { offers } from '../data/offers.js';
+import { store } from '../data/store.js';
+
+const staticMenu = { categories, products, offers, store, serverTimeOffset: 0 };
 let pending;
 let cached;
 let revision = 0;
@@ -19,6 +26,7 @@ export function notifyMenuChanged() {
 }
 
 export function getMenu({ force = false } = {}) {
+  if (isStatic) return Promise.resolve(staticMenu);
   if (pending) return pending;
   if (!force && cached && Date.now() - cached.loadedAt < 30000) return Promise.resolve(cached);
   const requestRevision = revision;
