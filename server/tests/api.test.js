@@ -11,6 +11,7 @@ import { createOrderService } from '../src/services/orderService.js';
 import { validateOrder } from '../src/validators/orders.js';
 import { createApp } from '../src/app.js';
 import { seedData } from '../scripts/seedData.js';
+import * as sampleMenu from '../../tests/helpers/sampleMenu.js';
 import { buildAllowedOrigins } from '../src/config/origins.js';
 
 let mongo, connection, models, repository, app, product4, wings, category;
@@ -37,7 +38,7 @@ before(async () => {
 beforeEach(async () => {
   // These collections belong exclusively to the isolated server created above.
   await Promise.all(Object.values(models).map((model) => model.deleteMany({})));
-  await seedData(models);
+  await seedData(models, sampleMenu);
   [product4, wings, category] = await Promise.all([models.Product.findOne({ slug: 'broast-4' }).lean(), models.Product.findOne({ slug: 'hot-wings' }).lean(), models.Category.findOne({ slug: 'broast' }).lean()]);
   app = makeApp();
   logEntries.length = 0;
@@ -230,7 +231,7 @@ test('seeding twice is repeatable and preserves owner edits and all customer ord
   await models.Product.updateOne({ _id: product4._id }, { price: 44, name: 'وجبة معدلة من المالك' });
   await models.StoreSettings.updateOne({ _id: 'store' }, { announcement: 'إعلان المالك', isOpen: false, acceptingOrders: false, pickupEnabled: false, deliveryEnabled: false });
   const ownerEditedAt = (await models.Product.findById(product4._id)).updatedAt;
-  await seedData(models); await seedData(models);
+  await seedData(models, sampleMenu); await seedData(models, sampleMenu);
   assert.deepEqual(await Promise.all([models.Category.countDocuments(), models.Product.countDocuments(), models.Offer.countDocuments()]), counts);
   assert.equal((await models.Product.findById(product4._id)).price, 44);
   assert.equal((await models.Product.findById(product4._id)).updatedAt.getTime(), ownerEditedAt.getTime());
