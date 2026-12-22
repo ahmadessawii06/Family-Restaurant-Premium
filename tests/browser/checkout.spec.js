@@ -156,7 +156,23 @@ test('backend failure preserves cart and customer fields; retry uses real storag
   expect(await models.Order.countDocuments()).toBe(1);
 });
 
-test('unavailable saved products remain removable and block checkout', async ({ page }) => {
+test('the saved cart is already empty at the moment the confirmation URL appears', async ({ page }) => {
+  await seedCart(page);
+  await page.addInitScript((key) => {
+    const replaceState = history.replaceState;
+    history.replaceState = function (state, title, url) {
+      const result = replaceState.call(this, state, title, url);
+      if (String(url).includes('/order-success/')) window.cartAtConfirmation = localStorage.getItem(key);
+      return result;
+    };
+  }, CART_STORAGE_KEY);
+  await page.goto('/checkout'); await fillCustomer(page); await confirmButton(page).click();
+  await expect(page).toHaveURL(successURL);
+  expect(await page.evaluate(() => window.cartAtConfirmation)).toBe('[]');
+  expect((await readSaved(page)).orders).toHaveLength(1);
+});
+
+test('unavailable saved products remain removable and block checkout',async ({ page }) => {
   await seedCart(page);
   await models.Product.updateOne({ slug: 'broast-4' }, { isAvailable: false });
   await page.goto('/checkout');
