@@ -3,12 +3,14 @@ import { products } from '../../src/data/products.js';
 import { offers } from '../../src/data/offers.js';
 import { defaultStore } from '../src/services/menuService.js';
 
+const menu = { categories, products, offers };
+
 async function insertOnly(model, filter, data) {
   const now = new Date();
   await model.updateOne(filter, { $setOnInsert: { ...data, createdAt: now, updatedAt: now } }, { upsert: true, runValidators: true, timestamps: false });
 }
 
-export async function seedData(models) {
+export async function seedData(models, { categories, products, offers } = menu) {
   for (const [sortOrder, category] of categories.entries()) {
     await insertOnly(models.Category, { slug: category.id }, { slug: category.id, name: category.name, image: category.image, icon: category.icon, sortOrder, isActive: true });
   }
