@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { products } from '../src/data/products.js';
+import { products } from './helpers/sampleMenu.js';
 import { CART_STORAGE_KEY, cartReducer, getCartItems, getCartTotals, normalizeCart, readCart } from '../src/utils/cart.js';
 
 test('adding, increasing, decreasing and removing products keeps correct totals', () => {
