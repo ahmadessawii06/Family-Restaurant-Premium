@@ -39,7 +39,7 @@ export default function Header({ compact = false }) {
           </button>
         )}
         {menuOpen && <nav ref={menuRef} id="header-navigation" className="header-navigation" aria-label="أقسام القائمة">
-          {categories.map((category) => <a key={category.id} href={`/#category-${category.id}`} onClick={() => setMenuOpen(false)}><SafeImage src={category.image} width="48" height="48" fallback={<span className="category-fallback"><FoodIcon name={category.icon} /></span>} />{category.name}</a>)}
+          {categories.map((category) => <a key={category.id} href={`${import.meta.env.BASE_URL}#category-${category.id}`} onClick={() => setMenuOpen(false)}><SafeImage src={category.image} width="48" height="48" fallback={<span className="category-fallback"><FoodIcon name={category.icon} /></span>} />{category.name}</a>)}
           {!categories.length && <p>الأقسام غير متاحة حاليًا.</p>}
         </nav>}
         {!compact && store && <p className={`store-status ${accepting ? 'is-open' : ''}`}>{accepting ? 'نستقبل الطلبات الآن' : store.isOpen ? 'الطلبات متوقفة مؤقتًا' : 'المطعم مغلق الآن'}</p>}
