@@ -1,11 +1,12 @@
-import { ArrowRight, ShoppingCart } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router';
+import Plate from '../ui/Plate';
 
 export default function EmptyCart() {
   return <div className="empty-cart">
-    <div className="empty-cart-icon"><ShoppingCart size={47} strokeWidth={1.4} aria-hidden="true" /></div>
+    <div className="empty-plates" aria-hidden="true"><Plate /><Plate /><Plate /></div>
     <h2>سلتك فارغة حاليًا</h2>
     <p>أضف وجباتك المفضلة من المنيو وابدأ طلبك.</p>
-    <Link className="primary-button" to="/">تصفح المنيو<ArrowRight size={18} aria-hidden="true" /></Link>
+    <Link className="primary-button" to="/">تصفح المنيو<ArrowLeft size={20} aria-hidden="true" /></Link>
   </div>;
 }
