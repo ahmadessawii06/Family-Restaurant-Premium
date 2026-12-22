@@ -1,26 +1,33 @@
-import { Flame, ShoppingCart } from 'lucide-react';
+import { useRef } from 'react';
+import { Flame } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
+import useDishRoute from '../../hooks/useDishRoute';
 import { formatPrice } from '../../utils/format';
-import QuantitySelector from './QuantitySelector';
+import { getDishView } from '../../utils/offers';
+import { flyToCart } from '../../utils/motion';
+import Plate from '../ui/Plate';
+import DishActions from './DishActions';
 
-export default function ProductCard({ product, large = false, offer }) {
-  const { addItem, changeQuantity, getQuantity, activeOffers } = useCart();
-  const effectiveOffer = offer || activeOffers.find((entry) => entry.productId === product.id);
-  const price = effectiveOffer ? Math.min(product.price, effectiveOffer.offerPrice) : product.price;
+export default function ProductCard({ product, offer }) {
+  const { activeOffers } = useCart();
+  const { openDish } = useDishRoute();
+  const card = useRef();
+  const dish = getDishView(product, activeOffers, offer);
   return (
-    <article className={`product-card ${large ? 'product-card--large' : ''}`} data-product-id={product.id}>
-      <div className="product-photo">
-        <img src={effectiveOffer?.image || product.image} alt={product.name} width="440" height="280" loading="lazy" />
-        {(effectiveOffer || product.badge) && <span className={`product-badge ${effectiveOffer ? 'product-badge--offer' : ''}`}>{effectiveOffer ? 'عرض خاص' : product.badge}</span>}
-        {product.isSpicy && <span className="spicy-badge" aria-label="حار"><Flame size={17} /></span>}
-      </div>
+    <article ref={card} className="product-card" data-product-id={product.id}>
+      <button className="product-open" type="button" aria-haspopup="dialog" aria-label={`تفاصيل ${dish.title}`} onClick={() => openDish(product.id)}>
+        <Plate src={dish.image} />
+      </button>
       <div className="product-body">
-        <h3>{effectiveOffer?.title || product.name}</h3>
-        <p>{effectiveOffer?.description || product.description}</p>
-        <div className="product-price">{effectiveOffer && <del>{formatPrice(effectiveOffer.originalPrice)}</del>}<span>{formatPrice(price)}</span></div>
-        <div className="product-actions">
-          <button className="add-button" type="button" onClick={() => addItem(product.id)} disabled={!product.isAvailable} aria-label={`إضافة ${product.name} للسلة`}><ShoppingCart size={19} /><span>إضافة</span></button>
-          <QuantitySelector name={product.name} quantity={getQuantity(product.id)} onChange={(delta) => changeQuantity(product.id, delta)} />
+        {(dish.badge || product.isSpicy) && <div className="product-tags">
+          {dish.badge && <span className={`product-badge ${dish.isOffer ? 'product-badge--offer' : ''}`}>{dish.badge}</span>}
+          {product.isSpicy && <span className="spicy-badge"><Flame size={14} aria-hidden="true" />حار</span>}
+        </div>}
+        <h3>{dish.title}</h3>
+        <p>{dish.description}</p>
+        <div className="product-foot">
+          <div className="product-price">{dish.isOffer && <del>{formatPrice(dish.originalPrice)}</del>}<span>{formatPrice(dish.price)}</span></div>
+          <DishActions product={product} onAdd={() => flyToCart(card.current?.querySelector('.plate'))} />
         </div>
       </div>
     </article>
