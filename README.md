@@ -92,14 +92,14 @@ npm run dev:client
 
 ## 🔌 التشغيل مع قاعدة البيانات
 
-مع الخادم وMongoDB بتصير الطلبات حقيقية، وبتشتغل لوحة الإدارة على `/admin`:
+مع الخادم وMongoDB بتصير الطلبات حقيقية، وبتشتغل لوحة الإدارة على <code dir="ltr">/admin</code>:
 
 - 📦 إدارة الأصناف والأقسام والعروض والصور.
 - 🔔 متابعة الطلبات مع إشعارات فورية: جديد، ثم تم الاستلام، ثم تم التجهيز.
 - ⚙️ فتح وإغلاق المطعم، وتفعيل التوصيل أو الاستلام.
 - 📲 تثبيت لوحة الإدارة كتطبيق على iPhone وiPad.
 
-جهّز إعدادات الخادم، وحط هالسطر في ملف `.env` بالمجلد الرئيسي:
+جهّز إعدادات الخادم، وحط هالسطر في ملف <code dir="ltr">.env</code> بالمجلد الرئيسي:
 
 <div dir="ltr">
 
@@ -172,7 +172,7 @@ node --test --test-concurrency=2 tests/*.test.js server/tests/*.test.js
 
 | | |
 | --- | --- |
-| 🎨 **تعديل وتطوير** | أحمد عيساوي، [@ahmadessawii06](https://github.com/ahmadessawii06) |
+| 🎨 **تعديل وتطوير** | أحمد عيساوي، <a href="https://github.com/ahmadessawii06" dir="ltr">@ahmadessawii06</a> |
 | 🌱 **المشروع الأصلي** | [jawadshahen28/family-restaurant-menu](https://github.com/jawadshahen28/family-restaurant-menu) |
 
 عجبك المشروع؟ حط ⭐ [للريبو](https://github.com/ahmadessawii06/family-restaurant-premium)، أو [احكيلنا عن مشكلة أو فكرة](https://github.com/ahmadessawii06/family-restaurant-premium/issues).
