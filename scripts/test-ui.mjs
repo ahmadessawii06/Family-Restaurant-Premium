@@ -20,6 +20,8 @@ let connection;
 let apiServer;
 let tlsDirectory;
 const production = process.argv.includes('--production');
+// These suites cover the API-backed site; the default build reads src/data instead.
+process.env.VITE_DATA_SOURCE = 'api';
 try {
   let tls;
   let tlsSpki = '';
