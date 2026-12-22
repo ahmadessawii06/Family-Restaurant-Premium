@@ -8,7 +8,11 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), tailwindcss()],
     // The unified deployment must not inherit an old cross-origin API build setting.
-    define: env.SERVE_FRONTEND === 'true' ? { 'import.meta.env.VITE_API_BASE_URL': JSON.stringify('') } : {},
+    // It always has the backend beside it, so it keeps the database menu and real orders unless told otherwise.
+    define: env.SERVE_FRONTEND === 'true' ? {
+      'import.meta.env.VITE_API_BASE_URL': JSON.stringify(''),
+      'import.meta.env.VITE_DATA_SOURCE': JSON.stringify(env.VITE_DATA_SOURCE || 'api'),
+    } : {},
     server: {
       host: '0.0.0.0',
       proxy: {
