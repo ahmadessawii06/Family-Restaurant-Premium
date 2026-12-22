@@ -1,6 +1,8 @@
 import { apiRequest, ApiClientError } from './apiClient.js';
 import { validateCheckout } from '../utils/checkoutValidation.js';
 import { createAccessToken, createUUID } from '../utils/identifiers.js';
+import { isStatic } from './dataSource.js';
+import { createDemoOrder, loadDemoOrder } from './staticOrders.js';
 
 const PENDING_KEY = 'family-menu-pending-request-v1';
 const inFlight = new Map();
@@ -27,6 +29,7 @@ export async function submitOrder(input, { signal } = {}) {
     const error = new ApiClientError('VALIDATION_ERROR', 'راجع بيانات الطلب قبل الإرسال.'); error.fields = errors; throw error;
   }
   if (!input.items?.length) throw new ApiClientError('EMPTY_CART', 'سلّتك فارغة. أضف وجباتك المفضلة أولًا.');
+  if (isStatic && input.items.every((item) => item.isAvailable)) return createDemoOrder(values, input.items);
   if (input.items.some((item) => !item.isAvailable || !/^[a-f\d]{24}$/i.test(item.databaseId || ''))) throw new ApiClientError('UNAVAILABLE_PRODUCT', 'أحد الأصناف غير متوفر حاليًا. راجع السلّة قبل المتابعة.');
   const logicalRequest = JSON.stringify({ customer: { name: values.name, phone: values.phone }, fulfillmentType: values.fulfillmentType, deliveryAddress: values.deliveryAddress, notes: values.notes, items: input.items.map((item) => ({ productId: item.databaseId, quantity: item.quantity })).sort((a, b) => a.productId.localeCompare(b.productId)) });
   let attempt = readPending();
@@ -50,6 +53,7 @@ export async function submitOrder(input, { signal } = {}) {
 }
 
 export async function loadOrder(id, token, { signal } = {}) {
+  if (isStatic) return loadDemoOrder(id, token);
   if (!/^[a-f\d]{24}$/i.test(id || '') || !/^[A-Za-z0-9_-]{43}$/.test(token || '')) return null;
   try {
     const { data } = await apiRequest(`/orders/${id}`, { token, signal });
