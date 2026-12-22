@@ -172,7 +172,7 @@ node --test --test-concurrency=2 tests/*.test.js server/tests/*.test.js
 
 | | |
 | --- | --- |
-| 🎨 **تعديل وتطوير** | أحمد عيساوي، <a href="https://github.com/ahmadessawii06" dir="ltr">@ahmadessawii06</a> |
+| 🎨 **تعديل وتطوير** | <a href="https://github.com/ahmadessawii06" dir="ltr">@ahmadessawii06</a> |
 | 🌱 **المشروع الأصلي** | [jawadshahen28/family-restaurant-menu](https://github.com/jawadshahen28/family-restaurant-menu) |
 
 عجبك المشروع؟ حط ⭐ [للريبو](https://github.com/ahmadessawii06/family-restaurant-premium)، أو [احكيلنا عن مشكلة أو فكرة](https://github.com/ahmadessawii06/family-restaurant-premium/issues).
