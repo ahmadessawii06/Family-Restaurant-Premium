@@ -19,6 +19,7 @@ import ProtectedAdminRoute from './components/admin/layout/ProtectedAdminRoute';
 import { AdminAuthProvider } from './context/AdminAuthContext';
 import Footer from './components/layout/Footer';
 import Toast from './components/ui/Toast';
+import './styles/storefront.css';
 import './styles/checkout.css';
 import './styles/api.css';
 
@@ -30,15 +31,24 @@ function AdminBoundary() {
   );
 }
 
+// Focus instead of following the hash: on the confirmation page the hash holds the order's access token.
+function skipToContent(event) {
+  const main = document.getElementById('main-content');
+  if (!main) return;
+  event.preventDefault();
+  main.focus();
+}
+
 export default function App() {
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [pathname]);
 
   const isAdminRoute = pathname.startsWith('/admin');
+  useEffect(() => { document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isAdminRoute ? '#bd0c18' : '#a9cff5'); }, [isAdminRoute]);
 
   return (
     <div className={isAdminRoute ? 'admin-root' : 'app-shell'}>
-      <a className="skip-link" href="#main-content">انتقل إلى المحتوى</a>
+      <a className="skip-link" href="#main-content" onClick={skipToContent}>انتقل إلى المحتوى</a>
       <Routes>
         {/* Customer Facing Routes */}
         <Route path="/" element={<MenuPage />} />
