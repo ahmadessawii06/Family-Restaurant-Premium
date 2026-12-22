@@ -2,6 +2,7 @@ import { test as base, expect } from '@playwright/test';
 import mongoose from 'mongoose';
 import { createModels } from '../../server/src/models/index.js';
 import { seedData } from '../../server/scripts/seedData.js';
+import * as sampleMenu from '../helpers/sampleMenu.js';
 
 export { expect };
 export let models;
@@ -16,7 +17,7 @@ export const test = base.extend({
   }, { scope: 'worker' }],
   resetIsolatedData: [async ({ isolatedDatabase }, use) => {
     await Promise.all(Object.values(isolatedDatabase).map((model) => model.deleteMany({})));
-    await seedData(isolatedDatabase);
+    await seedData(isolatedDatabase, sampleMenu);
     await use();
   }, { auto: true }],
 });
