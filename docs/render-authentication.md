@@ -25,6 +25,7 @@ Update the existing backend web service, not the static site. The public restaur
 | SERVE_FRONTEND | `true` |
 | CLIENT_ORIGIN | `https://family-restaurant-menu.onrender.com,https://family-restaurant-menu-1.onrender.com` |
 | VITE_API_BASE_URL | Remove the old value or leave empty; unified builds force same-origin requests |
+| VITE_DATA_SOURCE | Leave empty or set `api`: with `SERVE_FRONTEND=true` the build uses the database menu and real orders. `static` shows the menu in `src/data` and orders are only a demo |
 | PORT | Let Render supply it |
 
 Keep the existing private `MONGODB_URI` and any existing VAPID/Cloudinary credentials in Render. Do not copy them into the frontend or this document. No database seed, migration, credential change, or admin-account replacement is required. Keep the existing admin account in the current database. The two explicit allowed origins preserve customer API access from the old static site during the transition; remove its origin only after that site is deliberately retired. Admin login should use the new unified origin.
