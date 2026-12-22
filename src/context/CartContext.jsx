@@ -9,6 +9,10 @@ function initialCart() {
   try { return readCart(window.localStorage); } catch { return []; }
 }
 
+function saveCart(cart) {
+  try { window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart)); } catch { /* In-memory cart still works. */ }
+}
+
 export function CartProvider({ children }) {
   const { products, offers, serverTimeOffset } = useMenu();
   const [cart, dispatch] = useReducer(cartReducer, undefined, initialCart);
@@ -21,9 +25,7 @@ export function CartProvider({ children }) {
   }, [cart, products, activeOffers]);
   const { count, total } = getCartTotals(items);
 
-  useEffect(() => {
-    try { window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart)); } catch { /* In-memory cart still works. */ }
-  }, [cart]);
+  useEffect(() => { saveCart(cart); }, [cart]);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   function announce(message) {
@@ -45,7 +47,8 @@ export function CartProvider({ children }) {
     <CartContext.Provider value={{
       items, count, total, toast, activeOffers, cartEntries: cart,
       unavailableItems: items.filter((item) => !item.isAvailable),
-      clearCart: () => dispatch({ type: 'clear' }),
+      // Saved immediately: the effect above runs after paint, which is after checkout has already navigated away.
+      clearCart: () => { saveCart([]); dispatch({ type: 'clear' }); },
       addItem: (id) => changeQuantity(id, 1, true),
       changeQuantity,
       removeItem: (productId) => dispatch({ type: 'remove', productId }),
