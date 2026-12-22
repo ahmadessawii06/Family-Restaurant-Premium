@@ -4,6 +4,8 @@
 
 # 🍗 مطعم ومطبخ العائلة
 
+### 🌐 [افتح الموقع المباشر](https://ahmadessawii06.github.io/family-restaurant-premium/)
+
 [![React](https://img.shields.io/badge/React-19-1A1E5A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-8-1A1E5A?style=for-the-badge&logo=vite&logoColor=FFD45C)](https://vite.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-1A1E5A?style=for-the-badge&logo=tailwindcss&logoColor=38BDF8)](https://tailwindcss.com/)
