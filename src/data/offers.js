@@ -1,10 +1,4 @@
-// بيانات إدخال أولي للعروض؛ الواجهة تعتمد على العروض السارية من MongoDB.
-export const offers = [
-  {
-    id: 'family-offer', productId: 'family-meal', title: 'عرض لمّة العائلة',
-    description: 'وجبة العائلة مع البطاطا والخبز والسلطات.',
-    image: '/images/family-meal.webp', originalPrice: 85, offerPrice: 75,
-    startDate: '2026-10-01T00:00:00+03:00', endDate: '2026-12-31T23:59:59+02:00',
-    isActive: false,
-  },
-];
+// العروض: يظهر العرض فقط إذا كان isActive: true وتاريخ اليوم بين البداية والنهاية. مثال:
+// { id: 'my-offer', productId: 'brwst-6-qta', title: 'اسم العرض', description: '', image: '', originalPrice: 65, offerPrice: 60,
+//   startDate: '2027-01-01T00:00:00+02:00', endDate: '2027-01-31T23:59:59+02:00', isActive: true },
+export const offers = [];
