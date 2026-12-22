@@ -77,6 +77,12 @@ See [durable image uploads and synchronization](image-uploads.md). Production up
 
 Production browser tests require Chrome and OpenSSL (`OPENSSL_BIN` can select its executable). They generate and remove a disposable local TLS certificate, use a fresh MongoMemoryServer, and run the compiled app without Vite's development proxy. Only that test browser accepts the local self-signed certificate. No production database or credentials are used. These changes do not create services, change Atlas, or deploy the application.
 
+## GitHub Pages
+
+`.github/workflows/pages.yml` publishes the static site on every push to `main`. The repository's Pages source must be set to **GitHub Actions**.
+
+The build sets `BASE_PATH=/family-restaurant-premium/` so links, images and routes work under the repository's sub-path, and `VITE_DATA_SOURCE=static`, so orders placed there are demo orders. Leave `BASE_PATH` unset when the site is served from the root of a domain.
+
 ## Security and local data
 
 Commit source, tests, package files and lockfiles, safe environment examples, the restaurant logo, static menu images, and PWA icons. Keep actual environment files, private keys and certificates, credentials, dependencies, build output, provider metadata, reports, caches, logs, temporary files, database exports, and runtime image uploads outside Git.
