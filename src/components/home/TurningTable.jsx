@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMenu } from '../../context/MenuContext';
 import { useCart } from '../../context/CartContext';
 import { formatCategoryCount, formatPrice } from '../../utils/format';
@@ -10,11 +10,13 @@ const MAX_PLATES = 8;
 const mod = (value, size) => ((value % size) + size) % size;
 
 /** A lazy Susan: it spins once on arrival, then drag it or tap any plate to jump to that category. */
-export default function TurningTable({ onSelect }) {
+export default function TurningTable({ onSelect, afterShow = false }) {
   const { categories, products, loading } = useMenu();
   const { activeOffers } = useCart();
   const [turn, setTurn] = useState(0);
   const [dragging, setDragging] = useState(false);
+  const [waiting, setWaiting] = useState(afterShow);
+  const stage = useRef();
   const wheel = useRef();
   const drag = useRef(null);
   const suppressClick = useRef(false);
@@ -33,6 +35,14 @@ export default function TurningTable({ onSelect }) {
   const step = 360 / slots.length;
   const frontSlot = mod(turn, slots.length);
   const current = slots[frontSlot];
+
+  // Below the 3D opening, hold the welcome spin until the table scrolls into view.
+  useEffect(() => {
+    if (!waiting) return undefined;
+    const watcher = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) setWaiting(false); }, { threshold: 0.35 });
+    watcher.observe(stage.current);
+    return () => watcher.disconnect();
+  }, [waiting]);
 
   function start(event) {
     if (!dishes.length || (event.pointerType === 'mouse' && event.button !== 0)) return;
@@ -88,9 +98,10 @@ export default function TurningTable({ onSelect }) {
 
   return (
     <section className="table-hero" aria-labelledby="hero-title">
-      <h1 id="hero-title"><span>صحتين</span>{' '}<span>وعافية</span></h1>
+      {afterShow ? <h2 id="hero-title" className="table-title"><span>شو</span>{' '}<span>عبالك؟</span></h2> : <h1 id="hero-title" className="table-title"><span>صحتين</span>{' '}<span>وعافية</span></h1>}
       <div
-        className={`table-stage${dragging ? ' is-dragging' : ''}${loading ? ' is-loading' : ''}${slots.length > 6 ? ' is-full' : ''}`}
+        ref={stage}
+        className={`table-stage${dragging ? ' is-dragging' : ''}${loading ? ' is-loading' : ''}${afterShow && waiting ? ' is-waiting' : ''}${slots.length > 6 ? ' is-full' : ''}`}
         onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={end}
         onClickCapture={swallowDragClick}
       >
