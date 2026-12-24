@@ -4,18 +4,11 @@
 
 # 🍗 مطعم ومطبخ العائلة
 
-### 🌐 [افتح الموقع المباشر](https://ahmadessawii06.github.io/Family-Restaurant-Premium/)
-
-[![React](https://img.shields.io/badge/React-19-1A1E5A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-8-1A1E5A?style=for-the-badge&logo=vite&logoColor=FFD45C)](https://vite.dev/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-1A1E5A?style=for-the-badge&logo=tailwindcss&logoColor=38BDF8)](https://tailwindcss.com/)
-[![Express](https://img.shields.io/badge/Express-5-D42A1A?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose_9-D42A1A?style=for-the-badge&logo=mongodb&logoColor=white)](https://mongoosejs.com/)
-[![Playwright](https://img.shields.io/badge/Playwright-1.64-D42A1A?style=for-the-badge)](https://playwright.dev/)
-
 > **صحتين وعافية.** 🍽️
 
 موقع عربي لتصفّح منيو المطعم وتجهيز الطلب، من الموبايل أو الكمبيوتر. فكرة التصميم سفرة العيلة: غطا طاولة مربّعات، وصحون، وسفرة حمرا بتلفّها لتختار القسم.
+
+جرّبه من هون: **[افتح الموقع](https://ahmadessawii06.github.io/Family-Restaurant-Premium/)**
 
 > ⚠️ المنيو حاليًا **بيانات ثابتة بدون قاعدة بيانات**، والطلب من الموقع **تجريبي وما بيوصل المطعم**. كود الخادم ولوحة الإدارة موجودين وجاهزين للتشغيل مع MongoDB.
 
