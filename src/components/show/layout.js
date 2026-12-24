@@ -4,9 +4,7 @@
 export const SIZES = {
   bottle: { radius: 0.4, height: 2.7 },
   can: { radius: 0.31, height: 1.6 },
-  cheddar: { radius: 0.436, height: 0.4 },
-  chili: { radius: 0.458, height: 0.36 },
-  barbecue: { radius: 0.458, height: 0.36 },
+  sauce: { radius: 0.458, height: 0.36 },
   bun: { radius: 0.55, height: 0.55 },
 };
 
@@ -29,9 +27,9 @@ export const EXTRAS = [
   { name: 'sprite', size: 'bottle', stand: [2.12, -1.52, 0.95, 0, 0], orbit: [0.4, 1.4], dip: [-1.76, 0.42, -1.7, 1, 0.05, 0.08], serve: [6, 1.45, 0.74], upright: true },
   { name: 'bunA', size: 'bun', stand: [1.78, 0.42, 0.95, 0, 0], orbit: [0.5, -0.4], dip: [-1.12, -0.12, -0.6, 0.95, 0.3, 0.1], serve: [6.77, 3.05, 0.86] },
   { name: 'bunB', size: 'bun', stand: [1.76, 0.4, 0.95, 0.06, 0.5], orbit: [3.3, -0.5], dip: [1.15, -0.12, -0.6, 0.95, 0.3, -0.1], serve: [7.23, 3.05, 0.86] },
-  { name: 'cheddar', size: 'cheddar', stand: [-0.88, 1.52, 0.95, 0, 0], orbit: [4.5, 0.3], dip: [-1.5, -1.05, 0.5, 1.22, 0.55, 0], serve: [1, 1.45, 0.88] },
-  { name: 'chili', size: 'chili', stand: [1.95, 1.36, 0.9, 0, 0], orbit: [1.7, 0.2], dip: [1.5, -1.05, 0.5, 1.22, 0.55, 0], serve: [4, 1.45, 0.88] },
-  { name: 'barbecue', size: 'barbecue', stand: [1, 1.5, 0.95, 0, 0], orbit: [0, 2.3], dip: [0, -1.02, 0.95, 1.85, 0.5, 0], serve: [7, 1.45, 0.88] },
+  { name: 'cheddar', size: 'sauce', stand: [-0.88, 1.52, 0.95, 0, 0], orbit: [4.5, 0.3], dip: [-1.5, -1.05, 0.5, 1.22, 0.55, 0], serve: [1, 1.45, 0.88] },
+  { name: 'chili', size: 'sauce', stand: [1.95, 1.36, 0.9, 0, 0], orbit: [1.7, 0.2], dip: [1.5, -1.05, 0.5, 1.22, 0.55, 0], serve: [4, 1.45, 0.88] },
+  { name: 'barbecue', size: 'sauce', stand: [1, 1.5, 0.95, 0, 0], orbit: [0, 2.3], dip: [0, -1.02, 0.95, 1.85, 0.5, 0], serve: [7, 1.45, 0.88] },
 ];
 
 export const PLATE = { radius: 0.97, scale: 0.92 };

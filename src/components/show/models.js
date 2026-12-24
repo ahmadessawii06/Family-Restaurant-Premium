@@ -78,26 +78,10 @@ function surface(position, uv, index) {
   return geometry;
 }
 
-/** The menu's cheddar: a black cup, and the sauce piled into a soft peak. Its photo is laid back over the same shape. */
-export function cheddarCup() {
-  const radius = 0.395;
-  const peak = (r) => 0.2 * (1 - r * r) ** 1.35 + 0.035 * Math.exp(-((r / 0.09) ** 2));
-  return {
-    height: 0.4,
-    cup: part(paint(lathe([[0, 0], [0.27, 0], [0.295, 0.015], [0.305, 0.04], [0.375, 0.345], [0.42, 0.352], [0.436, 0.366], [0.436, 0.384], [0.424, 0.396], [0.406, 0.396], [0.392, 0.38], [0.385, 0.34]], 72), '#1b1b1c')),
-    sauce: disc(30, 72, (r, angle) => {
-      const x = Math.cos(angle) * r;
-      const z = Math.sin(angle) * r;
-      // Folds left by the spoon, winding in to the peak.
-      const fold = 0.011 * Math.sin(angle * 2 + r * 15) * Math.sin(Math.PI * Math.min(1, r * 1.05));
-      return [x * radius, 0.374 + (peak(r) + fold) * radius, z * radius, (264 + x * 194) / 523, (163 + z * 68 - peak(r) * 187) / 523];
-    }),
-  };
-}
-
 const RIBS = 44;
-/** The menu's sweet chili: a clear ribbed cup, so its wall shows the sauce with the seeds and pepper in it. */
-export function chiliCup() {
+const CUP = 0.392;
+/** The clear ribbed cup every sauce comes in, traced from the menu's sweet chili. Its wall shows the sauce inside. */
+export function sauceCup() {
   const rows = 8;
   const segments = RIBS * 6;
   const position = [];
@@ -125,31 +109,62 @@ export function chiliCup() {
   return {
     height: 0.36,
     wall: surface(position, uv, index),
-    sauce: disc(16, 72, (r, angle) => {
-      const x = Math.cos(angle) * r;
-      const z = Math.sin(angle) * r;
-      const lumps = 0.005 * Math.sin(x * 4.1 + z * 2.3 + Math.sin(z * 3.7) * 1.6) * (1 - r ** 4);
-      return [x * 0.392, 0.325 + lumps + r ** 10 * 0.008, z * 0.392, (258 + x * 188) / 519, (195 + z * 80) / 519];
-    }),
     rim: lathe([[0.392, 0.32], [0.402, 0.35], [0.452, 0.354], [0.458, 0.348], [0.456, 0.334], [0.45, 0.342], [0.408, 0.338], [0.4, 0.318]], 72),
   };
 }
 
-/** Barbecue in an open clear cup: the sauce shows through the wall, thick and folded on top. */
-export function barbecueCup() {
+/** The tops of the three sauces, each sitting in the same cup. */
+export function sauceTops() {
+  const peak = (r) => 0.2 * (1 - r * r) ** 1.35 + 0.035 * Math.exp(-((r / 0.09) ** 2));
   return {
-    height: 0.36,
-    body: lathe([[0, 0.012], [0.285, 0.012], [0.315, 0.034], [0.385, 0.288]], 72),
-    sauce: disc(44, 128, (r, angle) => {
+    chili: disc(16, 72, (r, angle) => {
+      const x = Math.cos(angle) * r;
+      const z = Math.sin(angle) * r;
+      const lumps = 0.005 * Math.sin(x * 4.1 + z * 2.3 + Math.sin(z * 3.7) * 1.6) * (1 - r ** 4);
+      return [x * CUP, 0.325 + lumps + r ** 10 * 0.008, z * CUP, (258 + x * 188) / 519, (195 + z * 80) / 519];
+    }),
+    // Smooth, with the folds a spoon leaves winding in to a soft peak. The menu's photo is laid back over it.
+    cheddar: disc(30, 72, (r, angle) => {
+      const x = Math.cos(angle) * r;
+      const z = Math.sin(angle) * r;
+      const fold = 0.011 * Math.sin(angle * 2 + r * 15) * Math.sin(Math.PI * Math.min(1, r * 1.05));
+      return [x * CUP, 0.326 + (peak(r) * 0.6 + fold) * CUP, z * CUP, (264 + x * 194) / 523, (163 + z * 68 - peak(r) * 187) / 523];
+    }),
+    // Thick and folded.
+    barbecue: disc(44, 128, (r, angle) => {
       const x = Math.cos(angle) * r;
       const z = Math.sin(angle) * r;
       const inner = Math.max(0, 1 - r ** 6);
       const fold = Math.max(0, Math.sin(angle + r * 7.5)) ** 2 * 0.026 * Math.min(1, r * 2.4);
       const lump = 0.007 * Math.sin(x * 5.3 + 1.2) * Math.sin(z * 6.1 + x * 2) + 0.003 * Math.sin(x * 13 - z * 9);
-      return [x * 0.385, 0.288 + 0.022 * Math.sqrt(inner) + (fold + lump) * inner, z * 0.385, 0.5 + x * 0.48, 0.5 + z * 0.48];
+      return [x * CUP, 0.322 + 0.012 * Math.sqrt(inner) + (fold + lump) * inner, z * CUP, 0.5 + x * 0.48, 0.5 + z * 0.48];
     }),
-    cup: lathe([[0, 0], [0.295, 0], [0.328, 0.024], [0.402, 0.335], [0.41, 0.35], [0.452, 0.354], [0.458, 0.346], [0.454, 0.334]], 72),
   };
+}
+
+/**
+ * The chili photo in another sauce's colours, for the wall of its cup: the ribs and the light on them stay.
+ * `smear` blends each pixel with those above and below, which wipes out the chili's seeds but not the upright ribs.
+ */
+export function sauceWallTexture(photo, dark, light, smear, anisotropy) {
+  const size = 519;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const c = canvas.getContext('2d', { willReadFrequently: true });
+  for (let i = 0; i <= smear * 2; i += 1) {
+    c.globalAlpha = 1 / (i + 1);
+    c.drawImage(photo, 0, (i - smear) * 2, size, size);
+  }
+  const image = c.getImageData(0, 0, size, size);
+  const { data } = image;
+  for (let i = 0; i < data.length; i += 4) {
+    // Green runs from the deep red sauce up to the bright seeds and glints.
+    const bright = Math.min(1, data[i + 1] / 190);
+    for (let k = 0; k < 3; k += 1) data[i + k] = dark[k] + (light[k] - dark[k]) * bright;
+  }
+  c.putImageData(image, 0, 0);
+  return finish(new CanvasTexture(canvas), anisotropy);
 }
 /** Dark smoky sauce with specks of pepper and spice. */
 export function barbecueTexture(anisotropy) {

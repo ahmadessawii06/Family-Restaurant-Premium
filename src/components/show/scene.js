@@ -5,8 +5,8 @@ import {
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
-  BUCKET, barbecueCup, barbecueTexture, bottleGeometry, bucketTexture, canGeometry, canTexture, cheddarCup, chiliCup,
-  photoTexture, pileFries, plateGeometry, puffTexture, seeded,
+  BUCKET, barbecueTexture, bottleGeometry, bucketTexture, canGeometry, canTexture,
+  photoTexture, pileFries, plateGeometry, puffTexture, sauceCup, sauceTops, sauceWallTexture, seeded,
 } from './models.js';
 import { COLORS, createBackdrop } from './backdrop.js';
 import { loadFood } from './food.js';
@@ -259,6 +259,8 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
   const canWraps = [canTexture(canPhoto, 'coke', maxAnisotropy), canTexture(zeroPhoto, 'zero', maxAnisotropy)];
   const barbecuePrint = barbecueTexture(maxAnisotropy);
   const [bottlePrint, cheddarPrint, chiliPrint] = [bottlePhoto, cheddarPhoto, chiliPhoto].map((photo) => photoTexture(photo, maxAnisotropy));
+  const cheddarWall = sauceWallTexture(chiliPhoto, [214, 128, 8], [255, 214, 92], 12, maxAnisotropy);
+  const barbecueWall = sauceWallTexture(chiliPhoto, [38, 8, 3], [150, 62, 26], 2, maxAnisotropy);
   const metal = new MeshStandardMaterial({ color: '#d9dce0', metalness: 1, roughness: 0.27, envMapIntensity: 1.7 });
   // Groups each item's parts and centres it on its own height.
   function item(height, ...meshes) {
@@ -291,17 +293,17 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
   };
   // Sauces reflect little of the room, so their own colour stays strong.
   const wet = (extra) => new MeshPhysicalMaterial({ roughness: 0.3, specularIntensity: 0.4, clearcoat: 0.25, clearcoatRoughness: 0.08, envMapIntensity: 0.45, shadowSide: DoubleSide, ...extra });
-  const cheddarParts = cheddarCup();
-  const cheddar = item(cheddarParts.height, new Mesh(cheddarParts.cup, new MeshStandardMaterial({ vertexColors: true, roughness: 0.3 })), new Mesh(cheddarParts.sauce, wet({ map: cheddarPrint, color: '#c9b287' })));
-  const chiliParts = chiliCup();
+  const cup = sauceCup();
+  const tops = sauceTops();
   const clear = new MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: 0.42, roughness: 0.12, side: DoubleSide, depthWrite: false });
-  const chili = item(chiliParts.height, new Mesh(chiliParts.wall, wet({ map: chiliPrint, color: '#d6c6be', clearcoat: 0.5 })), new Mesh(chiliParts.sauce, wet({ map: chiliPrint, color: '#a88c84' })), new Mesh(chiliParts.rim, clear));
-  chili.children[0].children[2].castShadow = false;
-  const barbecueParts = barbecueCup();
-  const smoky = wet({ map: barbecuePrint, color: '#b58a80', roughness: 0.2, clearcoat: 0.45 });
-  const barbecue = item(barbecueParts.height, new Mesh(barbecueParts.body, smoky), new Mesh(barbecueParts.sauce, smoky));
-  const barbecueShell = new Mesh(barbecueParts.cup, new MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: 0.17, roughness: 0.1, envMapIntensity: 1.2, side: DoubleSide, depthWrite: false }));
-  barbecue.children[0].add(barbecueShell);
+  const sauce = (top, wall, surface) => {
+    const group = item(cup.height, new Mesh(cup.wall, wet({ clearcoat: 0.5, ...wall })), new Mesh(top, wet(surface)), new Mesh(cup.rim, clear));
+    group.children[0].children[2].castShadow = false;
+    return group;
+  };
+  const chili = sauce(tops.chili, { map: chiliPrint, color: '#d6c6be' }, { map: chiliPrint, color: '#a88c84' });
+  const cheddar = sauce(tops.cheddar, { map: cheddarWall }, { map: cheddarPrint, color: '#c9b287' });
+  const barbecue = sauce(tops.barbecue, { map: barbecueWall }, { map: barbecuePrint, color: '#b58a80', roughness: 0.2, clearcoat: 0.45 });
   const bun = (turn) => { const roll = new Mesh(food.geometry.bread, food.materials.bread); roll.rotation.y = turn; return item(0, roll); };
   const objects = {
     can, zero, cheddar, chili, barbecue,
@@ -660,7 +662,7 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
       object.material?.dispose();
       if (object.isInstancedMesh) object.dispose();
     });
-    for (const texture of [wrap, ...canWraps, bottlePrint, barbecuePrint, cheddarPrint, chiliPrint, smudge, mist, ...food.textures]) texture.dispose();
+    for (const texture of [wrap, ...canWraps, bottlePrint, barbecuePrint, barbecueWall, cheddarPrint, cheddarWall, chiliPrint, smudge, mist, ...food.textures]) texture.dispose();
     environment.dispose();
     renderer.dispose();
   }
