@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Header from '../components/layout/Header';
 import TurningTable from '../components/home/TurningTable';
+import MealPicker from '../components/home/MealPicker';
 import ShowStage from '../components/show/ShowStage';
 import { canShow, finishShow } from '../components/show/canShow';
 import CategorySection from '../components/categories/CategorySection';
@@ -80,8 +81,9 @@ export default function MenuPage() {
 
   return (
     <div className={count ? 'menu-page has-cart' : 'menu-page'}>
-      {show && <ShowStage onFail={endShow} />}
-      <div className={show ? 'masthead masthead--after cloth' : 'masthead cloth'}>{!show && <Header />}<TurningTable onSelect={selectCategory} afterShow={show} /></div>
+      {show
+        ? <><ShowStage onFail={endShow} /><MealPicker onSelect={selectCategory} /></>
+        : <div className="masthead cloth"><Header /><TurningTable onSelect={selectCategory} /></div>}
       <main ref={content} id="main-content" className="menu-content" tabIndex={-1}>
         {loading || error ? <MenuState /> : <>
           <CategorySection selected={selected} onSelect={selectCategory} query={query} onQuery={updateQuery} />
