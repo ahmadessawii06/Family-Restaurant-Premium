@@ -4,7 +4,7 @@
 
 # 🍗 مطعم ومطبخ العائلة
 
-### 🌐 [افتح الموقع المباشر](https://ahmadessawii06.github.io/family-restaurant-premium/)
+### 🌐 [افتح الموقع المباشر](https://ahmadessawii06.github.io/Family-Restaurant-Premium/)
 
 [![React](https://img.shields.io/badge/React-19-1A1E5A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-8-1A1E5A?style=for-the-badge&logo=vite&logoColor=FFD45C)](https://vite.dev/)
@@ -72,8 +72,8 @@
 <div dir="ltr">
 
 ```bash
-git clone https://github.com/ahmadessawii06/family-restaurant-premium.git
-cd family-restaurant-premium
+git clone https://github.com/ahmadessawii06/Family-Restaurant-Premium.git
+cd Family-Restaurant-Premium
 npm ci
 npm run dev:client
 ```
@@ -128,7 +128,7 @@ VITE_DATA_SOURCE=api
 <div dir="ltr">
 
 ```text
-family-restaurant-premium/
+Family-Restaurant-Premium/
 ├── src/
 │   ├── data/          # Static menu
 │   ├── pages/         # Customer and admin pages
@@ -177,7 +177,7 @@ node --test --test-concurrency=2 tests/*.test.js server/tests/*.test.js
 | 🎨 **تعديل وتطوير** | <a href="https://github.com/ahmadessawii06" dir="ltr">@ahmadessawii06</a> |
 | 🌱 **المشروع الأصلي** | [jawadshahen28/family-restaurant-menu](https://github.com/jawadshahen28/family-restaurant-menu) |
 
-عجبك المشروع؟ حط ⭐ [للريبو](https://github.com/ahmadessawii06/family-restaurant-premium)، أو [احكيلنا عن مشكلة أو فكرة](https://github.com/ahmadessawii06/family-restaurant-premium/issues).
+عجبك المشروع؟ حط ⭐ [للريبو](https://github.com/ahmadessawii06/Family-Restaurant-Premium)، أو [احكيلنا عن مشكلة أو فكرة](https://github.com/ahmadessawii06/Family-Restaurant-Premium/issues).
 
 **من عيلتنا… لعيلتكم.** ❤️
 

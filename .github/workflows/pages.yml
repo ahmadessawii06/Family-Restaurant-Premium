@@ -17,7 +17,7 @@ concurrency:
 jobs:
   publish:
     # Only this repository publishes a demo; forks and the original project are left alone.
-    if: github.repository == 'ahmadessawii06/family-restaurant-premium'
+    if: github.repository == 'ahmadessawii06/Family-Restaurant-Premium'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -34,7 +34,7 @@ jobs:
       - run: node --test tests/*.test.js
       - run: npm run build
         env:
-          BASE_PATH: /family-restaurant-premium/
+          BASE_PATH: /Family-Restaurant-Premium/
           VITE_DATA_SOURCE: static
       # GitHub Pages serves 404.html for unknown paths, so links such as /cart open the app.
       - run: cp dist/index.html dist/404.html

@@ -81,7 +81,7 @@ Production browser tests require Chrome and OpenSSL (`OPENSSL_BIN` can select it
 
 `.github/workflows/pages.yml` publishes the static site on every push to `main`. The repository's Pages source must be set to **GitHub Actions**.
 
-The build sets `BASE_PATH=/family-restaurant-premium/` so links, images and routes work under the repository's sub-path, and `VITE_DATA_SOURCE=static`, so orders placed there are demo orders. Leave `BASE_PATH` unset when the site is served from the root of a domain.
+The build sets `BASE_PATH=/Family-Restaurant-Premium/` so links, images and routes work under the repository's sub-path, and `VITE_DATA_SOURCE=static`, so orders placed there are demo orders. Leave `BASE_PATH` unset when the site is served from the root of a domain.
 
 ## Security and local data
 
