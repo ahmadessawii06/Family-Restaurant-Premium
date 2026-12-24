@@ -30,6 +30,8 @@ test('turning table: arrow keys and dragging choose the category the link opens,
 });
 
 test('the table spins on arrival, settles on the first category, and never spins with reduced motion', async ({ page }) => {
+  // Without WebGL the 3D opening steps aside and the table is the first thing on the page.
+  await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
   const angle = () => page.locator('.table-intro').evaluate((element) => { const { a, b } = new DOMMatrix(getComputedStyle(element).transform); return Math.abs(Math.round(Math.atan2(b, a) * 180 / Math.PI)); });
   const running = () => page.locator('.table-intro').evaluate((element) => element.getAnimations().length);
   await page.goto('/');

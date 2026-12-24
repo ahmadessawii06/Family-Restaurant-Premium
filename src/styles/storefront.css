@@ -61,7 +61,7 @@ html:has(dialog[open]) { overflow: hidden; }
 /* Turning table. Everything is a ratio of the front plate. */
 .masthead { --check: clamp(52px, 7vw, 104px); overflow: clip; }
 .table-hero { --plate: clamp(158px, min(44vw, 32svh), 310px); --reach: calc(var(--plate) * clamp(1.18, .8 + 60vw / 1000px, 1.6)); --wheel: calc(var(--reach) * 2.56); position: relative; text-align: center; }
-.table-hero h1 { position: relative; padding-top: clamp(4px, 2svh, 26px); font-size: min(12.5vw, 6.5rem); font-weight: 1000; line-height: 1.4; color: var(--navy); white-space: nowrap; animation: swell 1s var(--out) both; }
+.table-hero .table-title { position: relative; padding-top: clamp(4px, 2svh, 26px); font-size: min(12.5vw, 6.5rem); font-weight: 1000; line-height: 1.4; color: var(--navy); white-space: nowrap; animation: swell 1s var(--out) both; }
 .table-stage { position: relative; height: calc(var(--plate) * 1.06 + clamp(184px, 26svh, 250px)); margin-top: 4px; touch-action: pan-y; cursor: grab; user-select: none; }
 .table-stage.is-dragging { cursor: grabbing; }
 .table-intro { position: absolute; left: 50%; top: calc(var(--plate) * .53 + var(--reach)); width: 0; height: 0; }
@@ -88,10 +88,10 @@ html:has(dialog[open]) { overflow: hidden; }
 /* On wide screens the front plate sits between the two words of the headline. */
 @media (min-width: 861px) {
   .table-hero { --plate: clamp(200px, min(30vw, 38svh), 380px); --wheel: calc(var(--reach) * 2.2); --gap: clamp(18px, 2vw, 34px); padding-top: 10px; }
-  .table-hero h1 { position: absolute; z-index: 1; inset-inline: var(--gutter); display: grid; grid-template-columns: minmax(0, 1fr) var(--plate) minmax(0, 1fr); gap: var(--gap); padding: 0; font-size: min(calc((100vw - 2 * var(--gutter) - var(--plate) - 2 * var(--gap)) / 8.6), calc(var(--plate) * .42)); line-height: 1.32; pointer-events: none; }
+  .table-hero .table-title { position: absolute; z-index: 1; inset-inline: var(--gutter); display: grid; grid-template-columns: minmax(0, 1fr) var(--plate) minmax(0, 1fr); gap: var(--gap); padding: 0; font-size: min(calc((100vw - 2 * var(--gutter) - var(--plate) - 2 * var(--gap)) / 8.6), calc(var(--plate) * .42)); line-height: 1.32; pointer-events: none; }
   .table-name { font-size: min(4rem, calc(var(--plate) * .2)); }
-  .table-hero h1 span { text-align: end; }
-  .table-hero h1 span:last-child { grid-column: 3; text-align: start; }
+  .table-hero .table-title span { text-align: end; }
+  .table-hero .table-title span:last-child { grid-column: 3; text-align: start; }
 }
 
 /* Sticky categories and search */
@@ -247,6 +247,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .credit:hover .plate { transform: rotate(-360deg); }
 .credit small { display: block; font-size: .875rem; font-weight: 600; }
 .credit strong { display: block; font-size: 1.0625rem; font-weight: 900; }
+.footer-models { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px; font-size: .9375rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 
 @media (max-width: 1100px) {
   .product-grid--featured { grid-template-columns: repeat(2, minmax(0, 1fr)); }

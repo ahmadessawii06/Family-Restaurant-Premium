@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { useMenu } from '../../context/MenuContext';
 import { useCart } from '../../context/CartContext';
 import { formatCategoryCount, formatPrice } from '../../utils/format';
-import { getDishView } from '../../utils/offers';
+import { categoryPlates } from '../../utils/picks';
 import FoodIcon from '../ui/FoodIcon';
 import Plate from '../ui/Plate';
 
@@ -19,10 +19,7 @@ export default function TurningTable({ onSelect }) {
   const drag = useRef(null);
   const suppressClick = useRef(false);
 
-  const dishes = useMemo(() => categories.map((category) => {
-    const available = products.filter((product) => product.categoryId === category.id && product.isAvailable);
-    return { ...category, count: available.length, from: Math.min(...available.map((product) => getDishView(product, activeOffers).price)) };
-  }).filter((category) => category.count).slice(0, MAX_PLATES), [categories, products, activeOffers]);
+  const dishes = useMemo(() => categoryPlates(categories, products, activeOffers).slice(0, MAX_PLATES), [categories, products, activeOffers]);
 
   // A short menu repeats around the rim so the table always looks set.
   const slots = useMemo(() => {
@@ -88,7 +85,7 @@ export default function TurningTable({ onSelect }) {
 
   return (
     <section className="table-hero" aria-labelledby="hero-title">
-      <h1 id="hero-title"><span>صحتين</span>{' '}<span>وعافية</span></h1>
+      <h1 id="hero-title" className="table-title"><span>صحتين</span>{' '}<span>وعافية</span></h1>
       <div
         className={`table-stage${dragging ? ' is-dragging' : ''}${loading ? ' is-loading' : ''}${slots.length > 6 ? ' is-full' : ''}`}
         onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={end}

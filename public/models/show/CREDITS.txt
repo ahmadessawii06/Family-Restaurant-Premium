@@ -1,0 +1,34 @@
+3D food scans
+=============
+
+The chicken, bread, fries and salad in the opening are real food, scanned in 3D; the cans' lid and
+the bottles' cap are 3D models. All are shared under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
+They are not the restaurant's own dishes; the menu shows its own photos.
+
+drumstick   "Krispy Fried Chicken" by Andrei Alexandrescu (aaa888)
+            https://sketchfab.com/3d-models/krispy-fried-chicken-486c17037e7e41aa95044411bb77887c
+
+strip,      "Chicken strips" by ChaoticGacha
+tender      https://sketchfab.com/3d-models/chicken-strips-cf3c5e3234364d7796855198d69c46a1
+
+bread       "Bread Roll 3D Scan" by Arkify 3D
+            https://sketchfab.com/3d-models/bread-roll-3d-scan-49aa02ba8bf04e9d91c988756dc4c2aa
+
+fries       "French fries tray" by Emm (edemaistre)
+            https://sketchfab.com/3d-models/french-fries-tray-51a0806ac1674209baa6dd89d830d1a8
+
+can lid     "Coca cola cans" by Saiforis (Safat_Rules)
+            https://sketchfab.com/3d-models/coca-cola-cans-fe5ba57722a74dba8d19f513e4672e1c
+
+salad       "Salad plate" by alban
+            https://sketchfab.com/3d-models/salad-plate-e2a3f48382574bfba83e1ae8ba52860a
+
+bottle cap  "Pepsi Bottle" by Prakash.G
+            https://sketchfab.com/3d-models/pepsi-bottle-1c10c70622c541b69f1f7366dca6661b
+
+Changes made: fewer triangles, smaller recoloured textures, normal maps baked from the
+full scans. The strips were cut out of their tray and closed underneath, and the bread
+was reshaped into a round bun. Eight fries were cut out of their tray, given sides and an
+underside, and recoloured. Only the lid of one can and the cap of the
+bottle are used, resized and recoloured; the cans and bottles wear the menu's own photos. The
+salad was lifted off its plate and its photo redrawn from above.

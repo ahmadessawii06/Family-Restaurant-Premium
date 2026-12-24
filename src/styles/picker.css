@@ -1,0 +1,56 @@
+/* «شو جاي على بالك؟», the row of meals under the opening. The cloth above ends in a scalloped hem. */
+.picker { --meal: clamp(150px, min(47vw, 34svh), 390px); --side: .7; --apart: 1.14; --hem: 34px; position: relative; padding: calc(var(--hem) + clamp(22px, 5svh, 56px)) 0 clamp(34px, 6svh, 64px); overflow: clip; text-align: center; background: #fff5e0; }
+.picker::before {
+  content: ''; position: absolute; inset: 0 0 auto; height: var(--hem);
+  background-color: var(--sky);
+  background-image: linear-gradient(90deg, rgb(255 255 255 / .34) 50%, transparent 50%);
+  background-size: clamp(52px, 7vw, 104px) 100%; background-position: top center;
+  mask: radial-gradient(circle at 50% 0, #000 calc(var(--hem) - 1px), transparent var(--hem)) center top / calc(var(--hem) * 1.9) 100% repeat-x;
+}
+.picker h2 { padding-inline: var(--gutter); font-size: clamp(2.2rem, 9vw, 4.5rem); font-weight: 1000; line-height: 1.4; color: var(--tomato); }
+.picker-stage { position: relative; margin-top: clamp(4px, 2svh, 22px); }
+.picker-row { position: relative; height: calc(var(--meal) * 1.02); touch-action: pan-y; cursor: grab; user-select: none; }
+.picker-row.is-dragging { cursor: grabbing; }
+.picker-meal {
+  position: absolute; bottom: 0; left: calc(50% - var(--meal) / 2); display: grid; place-items: center; width: var(--meal); height: 100%;
+  z-index: calc(5 - var(--far)); opacity: calc(2.6 - var(--far));
+  transform: translateX(calc(var(--away) * var(--meal) * var(--apart) * -1 + var(--drag, 0px))); transition: transform .65s var(--out), opacity .4s;
+}
+.picker-meal { cursor: pointer; }
+.is-dragging .picker-meal { transition: none; }
+.picker-meal > .plate { --s: var(--meal); scale: var(--side); transition: scale .65s var(--out), border-color .2s; }
+.picker-meal.is-front > .plate { scale: 1; }
+.picker-meal:hover > .plate { border-color: var(--tomato); }
+.picker-meal > .plate > svg { width: 46%; height: 46%; color: var(--tomato); }
+/* Only the two neighbours carry a name. The dish in front has the large one below. */
+.picker-caption { position: absolute; top: calc(50% + var(--meal) * var(--side) / 2 + 8px); left: 50%; width: calc(var(--meal) * var(--side)); translate: -50% 0; font-size: 1.0625rem; font-weight: 800; line-height: 1.4; text-wrap: balance; opacity: calc(2 - var(--far)); transition: opacity .3s; }
+.is-front .picker-caption { opacity: 0; }
+.picker-arrow { position: absolute; z-index: 6; top: 50%; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--navy); color: #fff; translate: 0 -50%; transition: background .2s, scale .2s; }
+.picker-arrow:hover { background: var(--tomato); }
+.picker-arrow:active { scale: .93; }
+.picker-arrow--back { right: max(var(--gutter), 50% - 690px); }
+.picker-arrow--next { left: max(var(--gutter), 50% - 690px); }
+.picker-details { padding: clamp(18px, 3svh, 30px) var(--gutter) 0; }
+.picker-words { animation: swell .5s var(--out) both; }
+.picker-words h3 { font-size: clamp(2.1rem, 8vw, 3rem); font-weight: 1000; line-height: 1.4; }
+.picker-words h3 a:hover { color: var(--tomato); }
+.picker-meta { display: inline-flex; margin-top: 6px; border-radius: 999px; background: #fff; font-size: 1.0625rem; font-weight: 800; line-height: 1.5; }
+.picker-meta span { padding: 7px 18px; white-space: nowrap; }
+.picker-meta span + span { border-radius: 999px; background: var(--butter); }
+.picker-hint { display: grid; place-items: center; min-height: 48px; margin-top: 12px; font-weight: 700; }
+
+@media (min-width: 861px) {
+  .picker { --meal: clamp(210px, 37svh, 390px); padding-top: calc(var(--hem) + clamp(10px, 2.5svh, 40px)); }
+  .picker h2 { font-size: clamp(2.6rem, 8.5svh, 4.5rem); }
+  /* In the gap between the second and the third meal on each side. */
+  .picker-arrow--back { right: max(var(--gutter), 50% - var(--meal) * 1.71 - 27px); }
+  .picker-arrow--next { left: max(var(--gutter), 50% - var(--meal) * 1.71 - 27px); }
+}
+@media (max-width: 640px) {
+  .picker { --side: .56; --apart: .8; }
+  .picker-caption { width: calc(var(--meal) * var(--side) - 12px); font-size: .8125rem; }
+  /* The neighbours fill the sides, so the arrows sit at the bottom, around the hint. */
+  .picker-stage { position: static; }
+  .picker-arrow { top: auto; bottom: clamp(34px, 6svh, 64px); width: 48px; height: 48px; translate: none; }
+  .picker-hint { max-width: calc(100% - 112px); margin-inline: auto; font-size: .9375rem; line-height: 1.5; }
+}

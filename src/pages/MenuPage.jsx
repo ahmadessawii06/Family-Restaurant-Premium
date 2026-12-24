@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Header from '../components/layout/Header';
 import TurningTable from '../components/home/TurningTable';
+import MealPicker from '../components/home/MealPicker';
+import ShowStage from '../components/show/ShowStage';
+import { canShow, finishShow } from '../components/show/canShow';
 import CategorySection from '../components/categories/CategorySection';
 import OffersSection from '../components/offers/OffersSection';
 import ProductGrid from '../components/products/ProductGrid';
@@ -18,6 +21,8 @@ export default function MenuPage() {
   const [selected, setSelected] = useState('');
   const [query, setQuery] = useState('');
   const { count } = useCart();
+  const [show, setShow] = useState(canShow);
+  const endShow = useCallback(() => setShow(false), []);
   const openedHash = useRef(false);
   const pendingCategory = useRef('');
   const content = useRef();
@@ -54,6 +59,9 @@ export default function MenuPage() {
     };
   }, [categories]);
 
+  // Leaving for the cart or checkout counts as having seen the opening.
+  useEffect(() => finishShow, []);
+
   // A category chosen from search results only exists once the full menu is back.
   useEffect(() => {
     if (searching || !pendingCategory.current) return;
@@ -73,7 +81,9 @@ export default function MenuPage() {
 
   return (
     <div className={count ? 'menu-page has-cart' : 'menu-page'}>
-      <div className="masthead cloth"><Header /><TurningTable onSelect={selectCategory} /></div>
+      {show
+        ? <><ShowStage onFail={endShow} /><MealPicker onSelect={selectCategory} /></>
+        : <div className="masthead cloth"><Header /><TurningTable onSelect={selectCategory} /></div>}
       <main ref={content} id="main-content" className="menu-content" tabIndex={-1}>
         {loading || error ? <MenuState /> : <>
           <CategorySection selected={selected} onSelect={selectCategory} query={query} onQuery={updateQuery} />

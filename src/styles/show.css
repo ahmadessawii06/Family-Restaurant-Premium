@@ -1,0 +1,56 @@
+/* The 3D opening. Colours match the canvas in components/show/sauce.js. */
+.show { position: relative; height: 780svh; }
+.show-stage { position: sticky; top: 0; height: 100svh; overflow: clip; background: var(--butter); color: #fff; touch-action: pan-y; cursor: grab; user-select: none; }
+.show-stage.is-dragging { cursor: grabbing; }
+.show-stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .25s; }
+.show-stage.is-ready > canvas { opacity: 1; }
+.show-stage .header-button, .show-order { box-shadow: 0 0 0 2px #fff; }
+.show-stage .store-status { padding: 4px 14px; border-radius: 999px; background: #fff; color: var(--navy); }
+.show-stage[data-scene="3"] .header-start > .header-button, .show-stage[data-scene="3"] .header-cart { background: #fff; color: var(--navy); }
+
+.show-words { position: absolute; z-index: 1; pointer-events: none; opacity: 0; transform: translateY(28px); transition: opacity .3s, transform .6s var(--out); }
+.show-words.is-on { opacity: 1; transform: none; }
+.show-words h2 { font-size: clamp(2.6rem, min(6.4vw, 12svh), 6.25rem); font-weight: 1000; line-height: 1.25; text-wrap: balance; }
+.show-words p { max-width: 30ch; margin-top: 12px; font-size: clamp(1.125rem, 1.7vw, 1.5rem); font-weight: 700; line-height: 1.65; }
+
+/* Until the sauce has poured, the headline sits on butter and has to be navy. */
+.show-words--0 { inset-inline: var(--gutter); top: 50%; display: flex; justify-content: space-between; font-size: min(7.5vw, 20svh); font-weight: 1000; line-height: 1.3; color: var(--navy); translate: 0 -50%; transition: opacity .3s, transform .6s var(--out), color .5s .75s; }
+.is-ready .show-words--0 { color: #fff; }
+.show-words--1, .show-words--3 { inset-inline-start: var(--gutter); top: 50%; width: min(44vw, 740px); translate: 0 -50%; }
+.show-words--1 { color: var(--navy); }
+.show-words--2 { inset-inline-end: var(--gutter); top: 50%; width: min(42vw, 700px); translate: 0 -50%; }
+.show-words--3 h2 { color: var(--butter); }
+.show-words--4 { inset-inline: var(--gutter); top: 92px; color: var(--navy); text-align: center; }
+.show-words--4 h2 { font-size: clamp(2.4rem, min(5vw, 9svh), 4.75rem); }
+
+.show-shake { min-height: 54px; margin-top: 24px; padding: 10px 28px; border-radius: 999px; background: var(--butter); color: var(--navy); font-size: 1.125rem; font-weight: 800; visibility: hidden; transition: transform .15s; }
+.is-on .show-shake { visibility: visible; pointer-events: auto; }
+.show-shake:active { transform: scale(.95) rotate(-2deg); }
+.show-order { position: absolute; z-index: 2; bottom: calc(66px + env(safe-area-inset-bottom)); left: 50%; display: inline-flex; align-items: center; min-height: 58px; padding: 10px 36px; border-radius: 999px; background: var(--navy); color: #fff; font-size: 1.1875rem; font-weight: 800; translate: -50% 0; transition: background .3s, color .3s, transform .15s; }
+.show-order:active { transform: scale(.97); }
+.show-stage[data-scene="3"] .show-order { background: #fff; color: var(--navy); }
+.has-cart .show-order { bottom: 150px; }
+.show-hint { position: absolute; z-index: 2; bottom: calc(10px + env(safe-area-inset-bottom)); left: 50%; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 18px; background: none; color: #fff; font-size: 1.125rem; font-weight: 800; white-space: nowrap; translate: -50% 0; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
+.show-hint.is-on { opacity: 1; visibility: visible; transition-delay: 1.4s; }
+.show-hint svg { animation: nudge 1.3s var(--out) infinite alternate; }
+.has-cart .show-hint { bottom: 98px; }
+@keyframes nudge { from { transform: translateY(-4px); } to { transform: translateY(6px); } }
+
+/* The same test the canvas uses to choose between side-by-side and stacked. */
+@media (max-aspect-ratio: 21/20) {
+  .show { height: 680svh; }
+  .show-words--0 { top: 100px; justify-content: center; gap: .28em; font-size: min(12.4vw, 11svh); translate: none; }
+  .show-words--1, .show-words--2, .show-words--3 { inset-inline: var(--gutter); top: 106px; width: auto; text-align: center; translate: none; }
+  .show-words p { margin-inline: auto; margin-top: 6px; }
+  .show-shake { margin-top: 14px; }
+}
+
+/* A phone on its side: the last heading moves beside the table. */
+@media (min-aspect-ratio: 21/20) and (max-height: 500px) {
+  .show-words--4 { top: 50%; text-align: start; translate: 0 -50%; }
+  .show-words--4 h2 { font-size: min(3.7vw, 9svh); }
+  .show-words p { margin-top: 4px; }
+  .show-shake { min-height: 48px; margin-top: 10px; }
+  .show-order { bottom: 50px; min-height: 48px; }
+  .show-hint { bottom: 2px; min-height: 44px; }
+}
