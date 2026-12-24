@@ -39,10 +39,11 @@ test('the opening plays scene by scene, the bucket shakes, and it hands over to 
 
 test('the meal picker turns with arrows, keys, and dragging, and a tap on a plate goes to its category', async ({ page }) => {
   await allowShow(page);
-  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   const name = page.locator('.picker h3');
   await expect(name).toHaveText('بروست');
+  // A phone opens on the table, but a window can still be made this narrow afterwards.
+  await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('.picker-meal .plate img')).toHaveCount(6);
   const neighbour = page.locator('.picker-caption', { hasText: 'كريسبي' });
   await expect(neighbour).toHaveCSS('opacity', '1');
@@ -83,6 +84,37 @@ test('«اطلب الآن» jumps to the menu, and the opening does not return a
   await page.getByRole('link', { name: 'العودة للقائمة' }).click();
   await expect(page.locator('.table-name')).toBeVisible();
   await expect(page.locator('.show')).toHaveCount(0);
+});
+
+test('phones and small tablets open on the turning table, upright or sideways, without loading the 3D files', async ({ page }) => {
+  await allowShow(page);
+  const heavy = [];
+  page.on('request', (request) => { if (/\/scene(-[\w-]+)?\.js|\/models\/show\//.test(request.url())) heavy.push(request.url()); });
+  for (const [width, height] of [[320, 568], [390, 844], [430, 932], [844, 390], [768, 1024], [820, 1180]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('about:blank');
+    await page.goto('/');
+    await expect(page.locator('.table-name')).toHaveText('بروست');
+    await expect(page.locator('.show, .picker'), `${width}x${height}`).toHaveCount(0);
+  }
+  expect(heavy).toEqual([]);
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await page.reload();
+  await expect(page.locator('.show')).toHaveCount(1);
+});
+
+test.describe('on a touch screen', () => {
+  test.use({ hasTouch: true, isMobile: true });
+  test('a tablet as wide as a laptop still opens on the turning table', async ({ page }) => {
+    await allowShow(page);
+    for (const [width, height] of [[1180, 820], [1366, 1024]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto('about:blank');
+      await page.goto('/');
+      await expect(page.locator('.table-name')).toHaveText('بروست');
+      await expect(page.locator('.show, .picker'), `${width}x${height}`).toHaveCount(0);
+    }
+  });
 });
 
 test('shared category and dish links, and reduced motion, skip the opening', async ({ page }) => {
