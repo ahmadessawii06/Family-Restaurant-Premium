@@ -5,16 +5,22 @@ import {
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
-  BUCKET, barbecueCup, bucketTexture, canGeometry, canTexture, cheddarCup, chiliCup, ketchupDish,
+  BUCKET, barbecueCup, barbecueTexture, bottleGeometry, bucketTexture, canGeometry, canTexture, cheddarCup, chiliCup,
   photoTexture, pileFries, plateGeometry, puffTexture, seeded,
 } from './models.js';
 import { COLORS, createBackdrop } from './backdrop.js';
 import { loadFood } from './food.js';
+import { EXTRAS, FLOOR_TILT, FRIES_SLOT, PLATE, SALAD_SLOT, SEATS, SIZES, TABLE, place, standHeight } from './layout.js';
+import { body, keepApart } from './space.js';
 
 const TAU = Math.PI * 2;
 const PIECES = 17;
-// What each of the three plates gets. A thigh is the scanned drumstick, shortened and widened.
-const PLATES = [['drumstick'], ['strip', 'tender'], ['thigh', 'thigh', 'drumstick']];
+// The bucket's mix, dealt in threes. A thigh is the scanned drumstick, shortened and widened.
+const MIX = [['drumstick'], ['strip', 'tender'], ['thigh', 'thigh', 'drumstick']];
+// Half-length and radius of each kind, for keeping flying pieces apart.
+const BULK = { drumstick: [0.52, 0.37], thigh: [0.2, 0.46], strip: [0.6, 0.22], tender: [0.5, 0.25] };
+const SERVED = 0.74;
+const LYING = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI / 2);
 const THIGH = new Vector3(1.32, 0.7, 1.2);
 const STEAM = 5;
 const FRIES = 64;
@@ -55,24 +61,25 @@ function choreograph() {
     const along = new Vector3(Math.cos(aside) * Math.sin(lean), Math.cos(lean), Math.sin(aside) * Math.sin(lean));
     return new Quaternion().setFromUnitVectors(UP, along).multiply(new Quaternion().setFromAxisAngle(UP, random() * TAU));
   };
-  const served = [0, 0, 0];
+  const dealt = [0, 0, 0];
+  const seated = { drumstick: 0, strip: 0, tender: 0, thigh: 0 };
   return Array.from({ length: PIECES }, (_, i) => {
-    const plateIndex = i % 3;
+    const group = i % 3;
     const ring = i < 9 ? [0.86, 0.12, 9, i] : i < 15 ? [0.5, 0.5, 6, i - 9] : [0.17, 0.86, 2, i - 15];
     const angle = (ring[3] / ring[2]) * TAU + ring[1];
-    const seat = served[plateIndex]++;
-    const plate = (plateIndex / 6) * TAU + Math.PI / 2;
-    const around = (seat / 6) * TAU;
-    const spread = seat === 5 ? 0 : 0.36;
+    const kind = MIX[group][dealt[group]++ % MIX[group].length];
+    const seat = SEATS[kind][seated[kind]++];
+    const [x, z] = place(seat.slot, TABLE.ring);
     return {
-      kind: PLATES[plateIndex][seat % PLATES[plateIndex].length],
+      kind,
       size: 0.86 + random() * 0.2,
       home: new Vector3(Math.cos(angle) * ring[0], BUCKET.height / 2 + ring[1], Math.sin(angle) * ring[0]),
       homeTurn: heap(angle),
       orbit: { angle: (i / PIECES) * TAU * 2 + random(), radius: 1.75 + random() * 0.75, y: -0.9 + (i / PIECES) * 3.3, speed: 0.16 + random() * 0.12 },
       axis: new Vector3(random() - 0.5, random() - 0.5, random() - 0.5).normalize(),
-      seat: new Vector3(Math.cos(plate) * 2.35 + Math.cos(around) * spread, 0.36 + (seat === 5 ? 0.3 : 0), Math.sin(plate) * 2.35 + Math.sin(around) * spread),
-      seatTurn: new Quaternion().setFromEuler(new Euler(Math.PI / 2, 0, around + random())),
+      seat: new Vector3(x + seat.x, seat.y, z + seat.z),
+      // Strips lie on their broad side.
+      seatTurn: new Quaternion().setFromEuler(new Euler(Math.PI / 2, 0, seat.turn + (random() - 0.5) * 0.08)).multiply(kind === 'strip' || kind === 'tender' ? LYING : new Quaternion()),
       delay: random(),
       hop: 0,
       speed: 0,
@@ -87,7 +94,7 @@ function choreograph() {
  */
 export async function startShow({ canvas, stage, track: scroller, logo, photos, models, onScene, onLost }) {
   const small = Math.min(window.innerWidth, window.innerHeight) < 600;
-  const [food, image, canPhoto, lidPhoto, cheddarPhoto, chiliPhoto] = await Promise.all([loadFood(models, small ? 4 : 8, small), ...[logo, photos.can, photos.barbecue, photos.cheddar, photos.chili].map(loadImage)]);
+  const [food, image, canPhoto, zeroPhoto, bottlePhoto, cheddarPhoto, chiliPhoto] = await Promise.all([loadFood(models, small ? 4 : 8, small), ...[logo, photos.can, photos.zero, photos.bottles, photos.cheddar, photos.chili].map(loadImage)]);
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.toneMapping = NeutralToneMapping;
   renderer.toneMappingExposure = 1.02;
@@ -191,15 +198,17 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
 
   // Table
   const table = new Group();
-  const disc = shadowed(new Mesh(new CylinderGeometry(3.6, 3.6, 0.16, 96), new MeshStandardMaterial({ color: '#9c160a', roughness: 0.7, envMapIntensity: 0.35 })));
+  const disc = shadowed(new Mesh(new CylinderGeometry(TABLE.radius, TABLE.radius, 0.16, 96), new MeshStandardMaterial({ color: '#9c160a', roughness: 0.7, envMapIntensity: 0.35 })));
   disc.position.y = -0.1;
-  const band = new Mesh(new TorusGeometry(1.42, 0.014, 6, 90).rotateX(Math.PI / 2), new MeshStandardMaterial({ color: '#ffb3a8' }));
+  const band = new Mesh(new TorusGeometry(TABLE.radius - 0.13, 0.014, 6, 120).rotateX(Math.PI / 2), new MeshStandardMaterial({ color: '#ffb3a8' }));
   band.position.y = -0.01;
   table.add(disc, band);
-  const plates = shadowed(new InstancedMesh(plateGeometry(), smooth, 4));
+  const plates = shadowed(new InstancedMesh(plateGeometry(), smooth, TABLE.plates));
   const matrix = new Matrix4();
-  const at = (slot) => { const angle = (slot / 6) * TAU + Math.PI / 2; return [Math.cos(angle) * 2.35, Math.sin(angle) * 2.35]; };
-  for (let slot = 0; slot < 4; slot += 1) { const [x, z] = at(slot); plates.setMatrixAt(slot, matrix.makeTranslation(x, 0, z)); }
+  for (let slot = 0; slot < TABLE.plates; slot += 1) {
+    const [x, z] = place(slot, TABLE.ring);
+    plates.setMatrixAt(slot, matrix.makeScale(PLATE.scale, PLATE.scale, PLATE.scale).setPosition(x, 0, z));
+  }
   table.add(plates);
   const cuts = Object.keys(food.geometry).filter((name) => name.startsWith('fry')).map((name) => food.geometry[name]);
   const cutSizes = cuts.map((cut) => {
@@ -215,8 +224,12 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
     mine.forEach(([, where], n) => batch.setMatrixAt(n, where));
     fries.add(batch);
   });
-  fries.position.set(at(3)[0], 0.01, at(3)[1]);
-  table.add(fries);
+  const [friesX, friesZ] = place(FRIES_SLOT, TABLE.ring);
+  fries.position.set(friesX, 0.01, friesZ);
+  const salad = shadowed(new Mesh(food.geometry.salad, food.materials.salad));
+  const [saladX, saladZ] = place(SALAD_SLOT, TABLE.ring);
+  salad.position.set(saladX, 0.03, saladZ);
+  table.add(fries, salad);
   world.add(table);
 
   // Chicken
@@ -225,6 +238,7 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
   for (const piece of pieces) {
     piece.mesh = chicken(piece.kind, piece.size);
     piece.mesh.frustumCulled = false;
+    piece.body = body(piece.mesh, ...BULK[piece.kind]);
     world.add(piece.mesh);
   }
 
@@ -233,16 +247,18 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
   const loose = Array.from({ length: LOOSE_FRIES }, (_, i) => {
     const mesh = shadowed(new Mesh(cuts[i % cuts.length], food.materials.fries));
     world.add(mesh);
+    const { length } = cutSizes[i % cuts.length];
     return {
-      mesh, angle: (i / LOOSE_FRIES) * TAU + flick(), radius: 1.6 + flick() * 1.1, y: -1.1 + flick() * 3.5, speed: 0.2 + flick() * 0.2, delay: flick(),
+      mesh, body: body(mesh, length / 2 - 0.05, 0.07, 0.15), angle: (i / LOOSE_FRIES) * TAU + flick(), radius: 1.6 + flick() * 1.1, y: -1.1 + flick() * 3.5, speed: 0.2 + flick() * 0.2, delay: flick(),
       axis: new Vector3(flick() - 0.5, flick() - 0.5, flick() - 0.5).normalize(),
     };
   });
 
   // The extras travel with the bucket from the first scene to the table.
   const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-  const canWrap = canTexture(canPhoto, maxAnisotropy);
-  const [lidPrint, cheddarPrint, chiliPrint] = [lidPhoto, cheddarPhoto, chiliPhoto].map((photo) => photoTexture(photo, maxAnisotropy));
+  const canWraps = [canTexture(canPhoto, 'coke', maxAnisotropy), canTexture(zeroPhoto, 'zero', maxAnisotropy)];
+  const barbecuePrint = barbecueTexture(maxAnisotropy);
+  const [bottlePrint, cheddarPrint, chiliPrint] = [bottlePhoto, cheddarPhoto, chiliPhoto].map((photo) => photoTexture(photo, maxAnisotropy));
   const metal = new MeshStandardMaterial({ color: '#d9dce0', metalness: 1, roughness: 0.27, envMapIntensity: 1.7 });
   // Groups each item's parts and centres it on its own height.
   function item(height, ...meshes) {
@@ -253,13 +269,28 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
     group.add(inner);
     return group;
   }
-  const print = new MeshPhysicalMaterial({ map: canWrap, roughness: 0.4, clearcoat: 0.35, clearcoatRoughness: 0.15 });
   const canParts = canGeometry();
-  const can = item(0, new Mesh(canParts.wall, print), new Mesh(canParts.base, metal), new Mesh(food.geometry.lid, metal));
+  const [can, zero] = canWraps.map((map) => item(
+    0,
+    new Mesh(canParts.wall, new MeshPhysicalMaterial({ map, roughness: 0.4, clearcoat: 0.35, clearcoatRoughness: 0.15 })),
+    new Mesh(canParts.base, metal),
+    new Mesh(food.geometry.lid, metal),
+  ));
+  const plastic = () => new MeshPhysicalMaterial({ map: bottlePrint, color: '#e2e2e2', roughness: 0.22, clearcoat: 0.55, clearcoatRoughness: 0.06, envMapIntensity: 0.6 });
+  const clearPlastic = new MeshStandardMaterial({ color: '#f4f8fa', transparent: true, opacity: 0.28, roughness: 0.08, envMapIntensity: 1.6, side: DoubleSide, depthWrite: false });
+  const bottle = (name, capColor, drink) => {
+    const parts = bottleGeometry(name);
+    const cap = new Mesh(food.geometry.cap, new MeshStandardMaterial({ color: capColor, roughness: 0.45 }));
+    cap.position.y = parts.capHeight;
+    const group = item(0, new Mesh(parts.body, plastic()), cap);
+    if (parts.neck) {
+      const neck = new Mesh(parts.neck, clearPlastic);
+      group.children[0].add(neck, new Mesh(parts.level, new MeshStandardMaterial({ color: drink, roughness: 0.15 })));
+    }
+    return group;
+  };
   // Sauces reflect little of the room, so their own colour stays strong.
   const wet = (extra) => new MeshPhysicalMaterial({ roughness: 0.3, specularIntensity: 0.4, clearcoat: 0.25, clearcoatRoughness: 0.08, envMapIntensity: 0.45, shadowSide: DoubleSide, ...extra });
-  const ketchupParts = ketchupDish();
-  const ketchup = item(ketchupParts.height, new Mesh(ketchupParts.dish, smooth), new Mesh(ketchupParts.sauce, wet({ color: '#7d0500', roughness: 0.22 })));
   const cheddarParts = cheddarCup();
   const cheddar = item(cheddarParts.height, new Mesh(cheddarParts.cup, new MeshStandardMaterial({ vertexColors: true, roughness: 0.3 })), new Mesh(cheddarParts.sauce, wet({ map: cheddarPrint, color: '#c9b287' })));
   const chiliParts = chiliCup();
@@ -267,19 +298,22 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
   const chili = item(chiliParts.height, new Mesh(chiliParts.wall, wet({ map: chiliPrint, color: '#d6c6be', clearcoat: 0.5 })), new Mesh(chiliParts.sauce, wet({ map: chiliPrint, color: '#a88c84' })), new Mesh(chiliParts.rim, clear));
   chili.children[0].children[2].castShadow = false;
   const barbecueParts = barbecueCup();
-  const barbecue = item(barbecueParts.height, new Mesh(barbecueParts.cup, smooth), new Mesh(barbecueParts.lid, new MeshStandardMaterial({ map: lidPrint, color: '#cfc6c2', roughness: 0.45, envMapIntensity: 0.7, side: DoubleSide })));
+  const smoky = wet({ map: barbecuePrint, color: '#b58a80', roughness: 0.2, clearcoat: 0.45 });
+  const barbecue = item(barbecueParts.height, new Mesh(barbecueParts.body, smoky), new Mesh(barbecueParts.sauce, smoky));
+  const barbecueShell = new Mesh(barbecueParts.cup, new MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: 0.17, roughness: 0.1, envMapIntensity: 1.2, side: DoubleSide, depthWrite: false }));
+  barbecue.children[0].add(barbecueShell);
   const bun = (turn) => { const roll = new Mesh(food.geometry.bread, food.materials.bread); roll.rotation.y = turn; return item(0, roll); };
-  // stand: beside the bucket (x, y, z, size, lean). orbit: angle, height. dip: the dipping scene (x, y, z, size, tilt, lean).
-  // serve: on the table (angle in slots, radius, height, size, lean). The cola and the bread sit on the table itself.
-  const extras = [
-    { object: can, stand: [-1.62, -0.43, 0.55, 1, 0], orbit: [2.5, 1.5], dip: [1.2, 0.1, -0.8, 1.45, 0.12, -0.1], serve: [4, 2.45, 0.78, 1, 0], upright: true },
-    { object: bun(0.6), stand: [1.62, -0.93, 0.35, 0.95, 0], orbit: [0.5, 1.7], dip: [-1.2, -0.5, -0.7, 1.4, 0.2, 0], serve: [4.86, 2.5, 0.24, 0.98, 0] },
-    { object: bun(3.4), stand: [1.5, -0.42, 0.2, 0.95, -0.5], orbit: [3.5, 2], dip: [-0.75, 0.22, -0.95, 1.4, 0.5, -0.45], serve: [5.22, 2.3, 0.42, 0.98, 0.5] },
-    { object: ketchup, stand: [1, -1.09, 1.4, 0.92, 0], orbit: [4.4, 0.2], dip: [0, -1.02, 1, 1.5, 0.6, 0], serve: [2.5, 1.22, 0.1, 0.72, 0] },
-    { object: cheddar, stand: [-1.02, -1.02, 1.35, 1, 0], orbit: [5.6, 1.1], dip: [-1.42, -1.05, 0.45, 1.3, 0.55, 0], serve: [4.46, 1.72, 0.15, 0.8, 0] },
-    { object: chili, stand: [1.88, -1.06, 1.1, 0.85, 0], orbit: [1.6, 0.5], dip: [1.42, -1.05, 0.45, 1.3, 0.55, 0], serve: [1.5, 1.16, 0.15, 0.76, 0] },
-    { object: barbecue, stand: [-1.86, -1.07, 1.2, 0.8, 0], orbit: [0, 0.6], dip: [0.55, -0.35, -0.6, 1.2, 0.95, 0], serve: [5.5, 1.16, 0.15, 0.76, 0] },
-  ];
+  const objects = {
+    can, zero, cheddar, chili, barbecue,
+    coke: bottle('coke', '#d8101c', '#2a0a05'), fanta: bottle('fanta', '#ff6a10', '#b04200'), sprite: bottle('sprite', '#0b8f45'),
+    bunA: bun(0.6), bunB: bun(3.4),
+  };
+  const extras = EXTRAS.map((extra) => {
+    const object = objects[extra.name];
+    const { radius, height } = SIZES[extra.size];
+    return { ...extra, object, body: body(object, Math.max(0, height / 2 - radius), radius, 3) };
+  });
+  const flyers = [...pieces, ...loose, ...extras].map((thing) => thing.body);
   for (const { object } of extras) world.add(object);
   const dunker = shadowed(new Mesh(food.geometry.drumstick, food.materials.dipped));
   world.add(dunker);
@@ -407,7 +441,8 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
     const served = ramp(p, 0.79, 0.93);
     const burst = ramp(p, 0.12, 0.22) * (1 - ramp(p, 0.31, 0.38));
     const side = wide * 0.22;
-    const heroSize = fit * (landscape ? 1 : 1.04);
+    // On wide screens the bucket and everything beside it fit between the two words.
+    const heroSize = landscape ? Math.min(fit, wide * 0.082) : fit * 1.04;
     const spinSize = fit * (landscape ? 1.02 : 0.82);
     const left = landscape ? -side : 0;
     // While the sauces have the stage, the bucket waits below it.
@@ -432,7 +467,7 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
     const standing = (1 - ramp(p, 0.1, 0.17)) * arrive + ramp(p, 0.56, 0.64) * (1 - ramp(p, 0.77, 0.81));
     floor.visible = standing > 0.01;
     floor.position.set(bucket.position.x, bucket.position.y - (BUCKET.height / 2 + 0.01) * scale, 0);
-    floor.rotation.x = 0.14;
+    floor.rotation.x = FLOOR_TILT;
     floor.scale.setScalar(scale);
     ground.material.opacity = 0.34 * standing;
     patch.material.opacity = 0.62 * standing;
@@ -447,7 +482,7 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
     });
 
     // Table: rises flat while the view swings overhead.
-    const tableSize = Math.min(1, (wide * (landscape ? 0.5 : 1.12)) / 7.2, (tall * 0.61) / 7.2);
+    const tableSize = Math.min(1, (wide * (landscape ? 0.5 : 1.08)) / (TABLE.radius * 2), (tall * 0.63) / (TABLE.radius * 2));
     world.scale.setScalar(mix(1, tableSize, served));
     world.position.y = mix(0, landscape ? -0.1 : 0, served);
     world.rotation.x = mix(0, 1.02, served);
@@ -456,7 +491,8 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
     table.rotation.y = (1 - served) * 1.6 + spin + clock * 0.05;
     table.updateMatrix();
     const grown = ramp(p, 0.88, 0.95);
-    fries.scale.setScalar(Math.max(0.001, 1.05 * grown * (1 + Math.sin(grown * Math.PI) * 0.18)));
+    fries.scale.setScalar(Math.max(0.001, 0.94 * grown * (1 + Math.sin(grown * Math.PI) * 0.18)));
+    salad.scale.setScalar(Math.max(0.001, grown));
 
     // Chicken
     const { a, b, c, qa, qb, qc } = scratch;
@@ -496,13 +532,18 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
       }
       piece.mesh.position.copy(a);
       piece.mesh.quaternion.copy(qa);
-      sizeChicken(piece.mesh, piece.kind, piece.size * mix(mix(scale, scale * 0.94, out), 0.8, down));
+      const grow = mix(piece.size * mix(scale, scale * 0.94, out), SERVED, down);
+      sizeChicken(piece.mesh, piece.kind, grow);
+      piece.body.grow = grow;
+      piece.body.weight = out * (1 - down);
     }
 
     // Loose fries leave the bucket and drop back into it.
-    for (const { mesh, angle, radius, y, speed, delay, axis } of loose) {
+    for (const { mesh, body: bulk, angle, radius, y, speed, delay, axis } of loose) {
       const out = clamp(burst * 1.35 - delay * 0.35);
       mesh.visible = out > 0.001;
+      bulk.weight = out;
+      bulk.grow = scale;
       if (!mesh.visible) continue;
       const now = angle + clock * speed + p * 7 + spin * 0.6;
       a.set(0, BUCKET.height / 2 - 0.2, 0).applyMatrix4(bucket.matrix);
@@ -517,11 +558,11 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
     const dipSize = fit * (landscape ? 1.12 : 0.92);
     const dipX = landscape ? side : 0;
     const dipY = landscape ? -0.3 : -0.8;
-    extras.forEach(({ object, stand, orbit, dip: pose, serve, upright }, i) => {
+    extras.forEach(({ object, body: bulk, size, stand, orbit, dip: pose, serve, upright }, i) => {
       const lag = i * 0.008;
-      a.set(stand[0] * (landscape ? 1 : 0.86), stand[1], stand[2]).multiplyScalar(scale).add(bucket.position);
-      qa.setFromEuler(turned.set(0.1 - lean.x * 0.2, (stand[0] > 0 ? -0.2 : 0.2) + lean.y * 0.5 + Math.sin(clock * 0.7 + i) * 0.1, stand[4]));
-      let grow = scale * stand[3];
+      a.set(stand[0], standHeight(size, stand[1], stand[2]) + stand[4], stand[1]).multiplyScalar(scale).add(bucket.position);
+      qa.setFromEuler(turned.set(0.1 - lean.x * 0.2, (stand[0] > 0 ? -0.2 : 0.2) + lean.y * 0.5 + Math.sin(clock * 0.7 + i) * 0.1, stand[3]));
+      let grow = scale * stand[2];
 
       const float = ramp(p, 0.11 + lag, 0.2 + lag);
       const settle = ramp(p, 0.31 + lag, 0.41 + lag);
@@ -542,20 +583,23 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
         grow = mix(grow, dipSize * pose[3], stay);
       }
       if (down > 0) {
-        const angle = (serve[0] / 6) * TAU + Math.PI / 2;
-        c.set(Math.cos(angle) * serve[1], serve[2], Math.sin(angle) * serve[1]).applyMatrix4(table.matrix);
+        const [x, z] = place(serve[0], serve[1]);
+        c.set(x, TABLE.top + (SIZES[size].height * serve[2]) / 2, z).applyMatrix4(table.matrix);
         a.lerp(c, down);
         a.y += Math.sin(down * Math.PI) * 1.6;
         // The can keeps facing the visitor while the table turns.
-        qa.slerp(qb.setFromEuler(turned.set(0, upright ? 0 : table.rotation.y, serve[4])), down);
-        grow = mix(grow, serve[3], down);
+        qa.slerp(qb.setFromEuler(turned.set(0, upright ? 0 : table.rotation.y, 0)), down);
+        grow = mix(grow, serve[2], down);
       }
       object.position.copy(a);
       object.quaternion.copy(qa);
       object.scale.setScalar(grow);
+      bulk.grow = grow;
+      bulk.weight = float * (1 - settle);
     });
+    keepApart(flyers, bucket.position, scale, delta);
 
-    // A drumstick dunks into the ketchup.
+    // A drumstick dunks into the barbecue sauce.
     const dunk = ramp(p, 0.37, 0.43) * (1 - ramp(p, 0.53, 0.58));
     dunker.visible = dunk > 0.001;
     if (dunker.visible) {
@@ -616,7 +660,7 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
       object.material?.dispose();
       if (object.isInstancedMesh) object.dispose();
     });
-    for (const texture of [wrap, canWrap, lidPrint, cheddarPrint, chiliPrint, smudge, mist, ...food.textures]) texture.dispose();
+    for (const texture of [wrap, ...canWraps, bottlePrint, barbecuePrint, cheddarPrint, chiliPrint, smudge, mist, ...food.textures]) texture.dispose();
     environment.dispose();
     renderer.dispose();
   }

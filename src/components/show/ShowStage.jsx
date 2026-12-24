@@ -24,7 +24,8 @@ export default function ShowStage({ onFail }) {
         canvas: canvas.current, stage: stage.current, track: track.current, logo, models,
         photos: {
           can: `${photos}kwkakwla330m.webp`,
-          barbecue: `${photos}albh-sws-barbkyw.webp`,
+          zero: `${photos}tshat-zyrw.webp`,
+          bottles: `${photos}kwkakwla-ltr-wrba.webp`,
           cheddar: `${photos}albh-sws-jbnh-tshydr.webp`,
           chili: `${photos}albh-sws-swyt-tshyly.webp`,
         },
@@ -67,7 +68,7 @@ export default function ShowStage({ onFail }) {
         </div>
         <div className={words(2)}>
           <h2>غمّس وكمّل</h2>
-          <p>كتشب وتشيدر وتشيلي وباربكيو، والكولا جنبها.</p>
+          <p>باربكيو وتشيدر وتشيلي، والمشروب البارد جنبها.</p>
         </div>
         <div className={words(3)}>
           <h2>لفّ السطل بإيدك</h2>

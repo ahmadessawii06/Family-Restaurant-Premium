@@ -48,7 +48,7 @@ function crustSides(material, { centre, reach, scale }) {
   return material;
 }
 
-const KETCHUP_LINE = -0.42;
+const SAUCE_LINE = -0.42;
 function dipped(material) {
   const wet = material.clone();
   wet.onBeforeCompile = (shader) => {
@@ -58,9 +58,9 @@ function dipped(material) {
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vBody; float sauced;')
       .replace('#include <map_fragment>', `#include <map_fragment>
-        float line = ${KETCHUP_LINE} + sin(vBody.x * 13.0 + vBody.z * 9.0) * 0.045 + sin(vBody.z * 23.0) * 0.02;
+        float line = ${SAUCE_LINE} + sin(vBody.x * 13.0 + vBody.z * 9.0) * 0.045 + sin(vBody.z * 23.0) * 0.02;
         sauced = 1.0 - smoothstep(line - 0.02, line + 0.02, vBody.y);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.012, 0.004) + diffuseColor.rgb * 0.12, sauced);`)
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.075, 0.012, 0.003) + diffuseColor.rgb * 0.1, sauced);`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.2, sauced);');
   };
   wet.customProgramCacheKey = () => 'dipped';
@@ -83,8 +83,8 @@ export async function loadFood(base, anisotropy, small) {
     if (!response.ok) throw new Error(`pieces.bin: ${response.status}`);
     return response.arrayBuffer();
   }).then(readPieces);
-  const [geometry, drumMap, drumNormal, stripMap, tenderMap, breadMap, breadNormal, friesMap] = await Promise.all([
-    pieces, texture('drumstick', true), texture('drumstick-normal'), texture('strip', true), texture('tender', true), texture('bread', true), texture('bread-normal'), texture('fries', true),
+  const [geometry, drumMap, drumNormal, stripMap, tenderMap, breadMap, breadNormal, friesMap, saladMap] = await Promise.all([
+    pieces, texture('drumstick', true), texture('drumstick-normal'), texture('strip', true), texture('tender', true), texture('bread', true), texture('bread-normal'), texture('fries', true), texture('salad', true),
   ]);
   // Freshly fried: a thin film of oil over a rough crust. Phones go without the second layer.
   const oil = small ? {} : { clearcoat: 0.3, clearcoatRoughness: 0.32 };
@@ -100,6 +100,7 @@ export async function loadFood(base, anisotropy, small) {
       tender: crustSides(new Fried({ map: tenderMap, roughness: 0.55, ...oil }), { centre: [0.42, 0.6], reach: [0.13, 0.13], scale: [4.6, 4.6] }),
       bread: new MeshStandardMaterial({ map: breadMap, normalMap: breadNormal, normalMapType: ObjectSpaceNormalMap, roughness: 0.5 }),
       fries: new MeshStandardMaterial({ map: friesMap, bumpMap: friesMap, bumpScale: 1.5, roughness: 0.5 }),
+      salad: new MeshStandardMaterial({ map: saladMap, roughness: 0.6 }),
     },
   };
 }
