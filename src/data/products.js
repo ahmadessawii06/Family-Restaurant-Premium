@@ -40,7 +40,7 @@ export const products = [
   { id: 'kwkakwla-ltr-wrba', name: 'كوكاكولا لتر وربع', description: '', price: 5, image: '/images/menu/kwkakwla-ltr-wrba.webp', categoryId: 'thlajh', isAvailable: true, isFeatured: false },
   { id: 'tshat-kwla', name: 'تشات كولا', description: '', price: 2, image: '/images/menu/tshat-kwla.webp', categoryId: 'thlajh', isAvailable: true, isFeatured: false },
   { id: 'tshat-zyrw', name: 'تشات زيرو', description: '', price: 2, image: '/images/menu/tshat-zyrw.webp', categoryId: 'thlajh', isAvailable: true, isFeatured: false },
-  { id: 'tshat-lymwn-wnana', name: 'تشات ليمون ونعنع', description: '', price: 2, image: '/images/menu/tshat-lymwn-wnana.webp', categoryId: 'thlajh', isAvailable: true, isFeatured: false },
+  { id: 'tshat-lymwn-wnana', name: 'تشات ليمون ونعنع', description: '', price: 2, image: '/images/menu/chat-lemon-mint.webp', categoryId: 'thlajh', isAvailable: true, isFeatured: false },
   { id: 'kwkakwla-zyrw-330m', name: 'كوكاكولا زيرو 330 مل', description: '', price: 3, image: '/images/menu/kwkakwla-zyrw-330m.webp', categoryId: 'thlajh', isAvailable: true, isFeatured: false },
 
   // ساندويشات
