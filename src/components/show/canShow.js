@@ -4,9 +4,13 @@ import { prefersReducedMotion } from '../../utils/motion';
 let finished = false;
 export function finishShow() { finished = true; }
 
-/** The show is only for visitors who arrive at the top of the home page on a device that can draw it. */
+// Phones and tablets open on the turning table instead. Large tablets are as wide as a laptop, so touch tells them apart.
+const HANDHELD = '(max-width: 1023px), (max-height: 500px), (pointer: coarse)';
+
+/** The show is only for visitors who arrive at the top of the home page on a computer that can draw it. */
 export function canShow() {
   if (finished || prefersReducedMotion() || navigator.connection?.saveData) return false;
+  if (window.matchMedia(HANDHELD).matches) return false;
   if (window.location.hash || new URLSearchParams(window.location.search).has('dish')) return false;
   try {
     const context = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
