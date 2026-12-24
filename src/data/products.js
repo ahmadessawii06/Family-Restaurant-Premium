@@ -29,19 +29,19 @@ export const products = [
 
   // إضافات
   { id: 'khbz', name: 'خبز', description: '', price: 1, image: '/images/menu/khbz.webp', categoryId: 'adafat', isAvailable: true, isFeatured: false },
-  { id: 'albh-sws-barbkyw', name: 'علبة صوص باربكيو', description: '2 أونصة', price: 1, image: '/images/menu/albh-sws-barbkyw.webp', categoryId: 'adafat', isAvailable: true, isFeatured: false },
+  { id: 'albh-sws-barbkyw', name: 'علبة صوص باربكيو', description: '2 أونصة', price: 1, image: '/images/menu/sauce-barbecue.webp', categoryId: 'adafat', isAvailable: true, isFeatured: false },
   { id: 'albh-sws-swyt-tshyly', name: 'علبة صوص سويت تشيلي', description: '2 أونصة', price: 1, image: '/images/menu/albh-sws-swyt-tshyly.webp', categoryId: 'adafat', isAvailable: true, isFeatured: false },
-  { id: 'albh-sws-tshyly-har', name: 'علبة صوص تشيلي حار', description: '2 أونصة', price: 1, image: '/images/menu/albh-sws-tshyly-har.webp', categoryId: 'adafat', isAvailable: true, isFeatured: false },
-  { id: 'albh-sws-jbnh-tshydr', name: 'علبة صوص جبنة تشيدر', description: '2 أونصة', price: 2, image: '/images/menu/albh-sws-jbnh-tshydr.webp', categoryId: 'adafat', isAvailable: true, isFeatured: false },
+  { id: 'albh-sws-tshyly-har', name: 'علبة صوص تشيلي حار', description: '2 أونصة', price: 1, image: '/images/menu/sauce-hot-chili.webp', categoryId: 'adafat', isAvailable: true, isFeatured: false },
+  { id: 'albh-sws-jbnh-tshydr', name: 'علبة صوص جبنة تشيدر', description: '2 أونصة', price: 2, image: '/images/menu/sauce-cheddar.webp', categoryId: 'adafat', isAvailable: true, isFeatured: false },
   { id: 'golden-fries', name: 'بطاطا ذهبية', description: 'بطاطا ساخنة ومقرمشة مع صوص الكاتشب.', price: 10, image: '/images/fries.webp', categoryId: 'adafat', isAvailable: true, isFeatured: false },
 
   // مشروبات
   { id: 'kwkakwla330m', name: 'كوكاكولا 330 مل', description: '', price: 3, image: '/images/menu/kwkakwla330m.webp', categoryId: 'thlajh', isAvailable: true, isFeatured: false },
+  { id: 'kwkakwla-zyrw-330m', name: 'كوكاكولا زيرو 330 مل', description: '', price: 3, image: '/images/menu/kwkakwla-zyrw-330m.webp', categoryId: 'thlajh', isAvailable: true, isFeatured: false },
   { id: 'kwkakwla-ltr-wrba', name: 'كوكاكولا لتر وربع', description: '', price: 5, image: '/images/menu/kwkakwla-ltr-wrba.webp', categoryId: 'thlajh', isAvailable: true, isFeatured: false },
   { id: 'tshat-kwla', name: 'تشات كولا', description: '', price: 2, image: '/images/menu/tshat-kwla.webp', categoryId: 'thlajh', isAvailable: true, isFeatured: false },
   { id: 'tshat-zyrw', name: 'تشات زيرو', description: '', price: 2, image: '/images/menu/tshat-zyrw.webp', categoryId: 'thlajh', isAvailable: true, isFeatured: false },
-  { id: 'tshat-lymwn-wnana', name: 'تشات ليمون ونعنع', description: '', price: 2, image: '/images/menu/tshat-lymwn-wnana.webp', categoryId: 'thlajh', isAvailable: true, isFeatured: false },
-  { id: 'kwkakwla-zyrw-330m', name: 'كوكاكولا زيرو 330 مل', description: '', price: 3, image: '/images/menu/kwkakwla-zyrw-330m.webp', categoryId: 'thlajh', isAvailable: true, isFeatured: false },
+  { id: 'tshat-lymwn-wnana', name: 'تشات ليمون ونعنع', description: '', price: 2, image: '/images/menu/chat-lemon-mint.webp', categoryId: 'thlajh', isAvailable: true, isFeatured: false },
 
   // ساندويشات
   { id: 'chicken-sandwich', name: 'ساندويش دجاج', description: 'دجاج مقرمش، خس وصوص العائلة في خبز طري.', price: 22, image: '/images/sandwich.webp', categoryId: 'sandwiches', isAvailable: true, isFeatured: false },
