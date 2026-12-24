@@ -54,7 +54,3 @@
   .show-order { bottom: 50px; min-height: 48px; }
   .show-hint { bottom: 2px; min-height: 44px; }
 }
-
-/* After the show, the turning table asks the question instead of repeating the headline. */
-.masthead--after { padding-top: clamp(28px, 6svh, 72px); }
-.table-stage.is-waiting .table-intro { animation-play-state: paused !important; }
