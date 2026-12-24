@@ -1,3 +1,13 @@
+import { getDishView } from './offers.js';
+
+/** Every category with something to order: how many dishes it has, and its lowest price with today's offers. */
+export function categoryPlates(categories, products, offers) {
+  return categories.map((category) => {
+    const available = products.filter((product) => product.categoryId === category.id && product.isAvailable);
+    return { ...category, count: available.length, from: Math.min(...available.map((product) => getDishView(product, offers).price)) };
+  }).filter((category) => category.count);
+}
+
 /**
  * One dish for every category, shown on the plate the turning table uses for it.
  * The dish is the one in the category's picture, or the category's cheapest when the picture is not of a single dish.
