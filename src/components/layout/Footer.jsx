@@ -27,5 +27,6 @@ export default function Footer() {
         <span><small>{label}</small><strong><bdi dir="ltr">{name}</bdi></strong></span>
       </a>)}
     </div>
+    <a className="footer-models" href={`${import.meta.env.BASE_URL}models/show/CREDITS.txt`} target="_blank" rel="noreferrer">مصادر مجسّمات الأكل 3D</a>
   </footer>;
 }

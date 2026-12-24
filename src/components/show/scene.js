@@ -1,16 +1,25 @@
 import {
-  BackSide, CylinderGeometry, DirectionalLight, Euler, Group, HemisphereLight, InstancedMesh, Matrix4,
-  Mesh, MeshPhysicalMaterial, MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Quaternion, Scene, TorusGeometry, Vector3, WebGLRenderer,
+  BackSide, CylinderGeometry, DirectionalLight, DoubleSide, Euler, Group, HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial,
+  MeshPhysicalMaterial, MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Quaternion,
+  Scene, ShadowMaterial, Sprite, SpriteMaterial, TorusGeometry, Vector3, WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
-  BUCKET, CAN, bucketTexture, bunGeometry, canMetal, canTexture, dipGeometry, dippedGeometry, fillGeometry, friesGeometry, ketchupDish,
-  lidGeometry, lidTexture, pieceGeometries, plateGeometry, sealedCup, seeded,
+  BUCKET, barbecueCup, bucketTexture, canGeometry, canTexture, cheddarCup, chiliCup, ketchupDish,
+  photoTexture, pileFries, plateGeometry, puffTexture, seeded,
 } from './models.js';
-import { COLORS, DROPS, createSauce } from './sauce.js';
+import { COLORS, createBackdrop } from './backdrop.js';
+import { loadFood } from './food.js';
 
 const TAU = Math.PI * 2;
 const PIECES = 17;
+// What each of the three plates gets. A thigh is the scanned drumstick, shortened and widened.
+const PLATES = [['drumstick'], ['strip', 'tender'], ['thigh', 'thigh', 'drumstick']];
+const THIGH = new Vector3(1.32, 0.7, 1.2);
+const STEAM = 5;
+const FRIES = 64;
+const LOOSE_FRIES = 16;
+const UP = new Vector3(0, 1, 0);
 const INTRO = 1.9;
 // When each scene's colour floods in, as a share of the whole scroll.
 const FLOODS = [[0.1, 0.19], [0.32, 0.41], [0.54, 0.63], [0.77, 0.86]];
@@ -36,58 +45,30 @@ function loadImage(src) {
   });
 }
 
-/** Fried crust: a grain too fine for the mesh is added per pixel, and a thin coat keeps it freshly oiled. */
-function friedMaterial(small) {
-  const material = new MeshPhysicalMaterial({ vertexColors: true, roughness: 0.55, clearcoat: small ? 0 : 0.35, clearcoatRoughness: 0.35 });
-  material.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vGrain;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGrain = position;');
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>
-        varying vec3 vGrain;
-        float grainHash(vec3 p) { p = fract(p * 0.3183 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
-        float grainNoise(vec3 x) {
-          vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
-          return mix(mix(mix(grainHash(i), grainHash(i + vec3(1, 0, 0)), f.x), mix(grainHash(i + vec3(0, 1, 0)), grainHash(i + vec3(1, 1, 0)), f.x), f.y),
-            mix(mix(grainHash(i + vec3(0, 0, 1)), grainHash(i + vec3(1, 0, 1)), f.x), mix(grainHash(i + vec3(0, 1, 1)), grainHash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
-        }`)
-      .replace('#include <color_fragment>', `#include <color_fragment>
-        // Bone and ketchup stay smooth; only golden crust gets the grain.
-        float crusty = step(vColor.b, 0.4) * smoothstep(0.015, 0.06, vColor.g);
-        float grain = grainNoise(vGrain * 24.0) * 0.65 + grainNoise(vGrain * 51.0) * 0.35;
-        diffuseColor.rgb *= mix(1.0, 0.66 + grain * 0.7, crusty);`)
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        vec3 grainX = dFdx(-vViewPosition); vec3 grainY = dFdy(-vViewPosition);
-        vec3 r1 = cross(grainY, normal); vec3 r2 = cross(normal, grainX);
-        float det = dot(grainX, r1);
-        float here = grainNoise(vGrain * 24.0);
-        float alongX = grainNoise((vGrain + dFdx(vGrain)) * 24.0) - here;
-        float alongY = grainNoise((vGrain + dFdy(vGrain)) * 24.0) - here;
-        vec3 slope = sign(det) * (alongX * r1 + alongY * r2) * 0.035 * crusty;
-        normal = normalize(abs(det) * normal - slope);`);
-  };
-  return material;
-}
-
 /** Where each piece sits: heaped in the bucket, circling it, and served on a plate. */
 function choreograph() {
   const random = seeded(29);
-  const turn = () => new Quaternion().setFromEuler(new Euler(random() * TAU, random() * TAU, random() * TAU));
+  // Pieces lie across the bucket, heads up, rather than pointing out through its wall.
+  const heap = (angle) => {
+    const lean = 0.85 + random() * 0.6;
+    const aside = angle + (random() < 0.5 ? -1 : 1) * (0.5 + random() * 0.9);
+    const along = new Vector3(Math.cos(aside) * Math.sin(lean), Math.cos(lean), Math.sin(aside) * Math.sin(lean));
+    return new Quaternion().setFromUnitVectors(UP, along).multiply(new Quaternion().setFromAxisAngle(UP, random() * TAU));
+  };
   const served = [0, 0, 0];
   return Array.from({ length: PIECES }, (_, i) => {
-    const kind = i % 3;
-    const ring = i < 9 ? [0.84, 0.3, 9, i] : i < 15 ? [0.48, 0.66, 6, i - 9] : [0.16, 1, 2, i - 15];
+    const plateIndex = i % 3;
+    const ring = i < 9 ? [0.86, 0.12, 9, i] : i < 15 ? [0.5, 0.5, 6, i - 9] : [0.17, 0.86, 2, i - 15];
     const angle = (ring[3] / ring[2]) * TAU + ring[1];
-    const seat = served[kind]++;
-    const plate = (kind / 6) * TAU + Math.PI / 2;
+    const seat = served[plateIndex]++;
+    const plate = (plateIndex / 6) * TAU + Math.PI / 2;
     const around = (seat / 6) * TAU;
     const spread = seat === 5 ? 0 : 0.36;
     return {
-      kind,
+      kind: PLATES[plateIndex][seat % PLATES[plateIndex].length],
       size: 0.86 + random() * 0.2,
       home: new Vector3(Math.cos(angle) * ring[0], BUCKET.height / 2 + ring[1], Math.sin(angle) * ring[0]),
-      homeTurn: turn(),
+      homeTurn: heap(angle),
       orbit: { angle: (i / PIECES) * TAU * 2 + random(), radius: 1.75 + random() * 0.75, y: -0.9 + (i / PIECES) * 3.3, speed: 0.16 + random() * 0.12 },
       axis: new Vector3(random() - 0.5, random() - 0.5, random() - 0.5).normalize(),
       seat: new Vector3(Math.cos(plate) * 2.35 + Math.cos(around) * spread, 0.36 + (seat === 5 ? 0.3 : 0), Math.sin(plate) * 2.35 + Math.sin(around) * spread),
@@ -104,9 +85,9 @@ function choreograph() {
  * Runs the show on a canvas inside `stage`. `onScene` reports the scene whose words should be visible.
  * Returns the controls the page needs: shake() and dispose().
  */
-export async function startShow({ canvas, stage, track: scroller, logo, photos, onScene, onLost }) {
-  const [image, canPhoto, lidPhoto] = await Promise.all([logo, photos.can, photos.barbecue].map(loadImage));
+export async function startShow({ canvas, stage, track: scroller, logo, photos, models, onScene, onLost }) {
   const small = Math.min(window.innerWidth, window.innerHeight) < 600;
+  const [food, image, canPhoto, lidPhoto, cheddarPhoto, chiliPhoto] = await Promise.all([loadFood(models, small ? 4 : 8, small), ...[logo, photos.can, photos.barbecue, photos.cheddar, photos.chili].map(loadImage)]);
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.toneMapping = NeutralToneMapping;
   renderer.toneMappingExposure = 1.02;
@@ -121,29 +102,41 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
   const room = new RoomEnvironment();
   const environment = generator.fromScene(room, 0.04);
   scene.environment = environment.texture;
-  scene.environmentIntensity = 0.55;
+  scene.environmentIntensity = 0.5;
   room.dispose();
   generator.dispose();
 
-  const key = new DirectionalLight('#fff7ea', 2.5);
+  const key = new DirectionalLight('#fff3df', 2.9);
   key.position.set(-3.5, 6, 7);
   key.castShadow = !small;
-  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.mapSize.set(2048, 2048);
   Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 20 });
   key.shadow.bias = -0.0006;
   key.shadow.normalBias = 0.03;
   key.shadow.radius = 5;
-  scene.add(key, new HemisphereLight('#ffffff', '#ffb27a', 0.7));
+  // A warm light from behind picks out the edges of the crust.
+  const back = new DirectionalLight('#ffd7a1', 2.2);
+  back.position.set(5, 4, -6);
+  scene.add(key, back, new HemisphereLight('#ffffff', '#ffb27a', 0.45));
 
-  const sauce = createSauce();
-  scene.add(sauce.mesh);
+  const backdrop = createBackdrop();
+  scene.add(backdrop.mesh);
 
   const world = new Group();
   scene.add(world);
   const shadowed = (mesh) => { mesh.castShadow = true; mesh.receiveShadow = true; return mesh; };
-  const crumb = friedMaterial(small);
-  const glossy = new MeshPhysicalMaterial({ vertexColors: true, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.08, envMapIntensity: 0.6 });
   const smooth = new MeshStandardMaterial({ vertexColors: true, roughness: 0.42 });
+
+  function chicken(kind, size) {
+    const scan = kind === 'thigh' ? 'drumstick' : kind;
+    const mesh = shadowed(new Mesh(food.geometry[scan], food.materials[scan]));
+    sizeChicken(mesh, kind, size);
+    return mesh;
+  }
+  function sizeChicken(mesh, kind, size) {
+    if (kind === 'thigh') mesh.scale.copy(THIGH).multiplyScalar(size);
+    else mesh.scale.setScalar(size);
+  }
 
   // Bucket
   const bucket = new Group();
@@ -158,14 +151,47 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
   rim.position.y = BUCKET.height / 2;
   const base = new Mesh(new CylinderGeometry(BUCKET.bottom, BUCKET.bottom, 0.04, 48), paper);
   base.position.y = -BUCKET.height / 2;
-  const fill = shadowed(new Mesh(fillGeometry(small ? 20 : 30), crumb));
-  fill.position.y = BUCKET.height / 2 - 0.2;
+  // Below the pieces that jump out, more chicken lies flat, over a dark floor that hides the empty half of the bucket.
+  const fill = new Group();
+  const gloom = new Mesh(new CylinderGeometry(1.14, 1.14, 0.02, 40), new MeshStandardMaterial({ color: '#3a1405', roughness: 1 }));
+  gloom.position.y = -0.3;
+  fill.add(gloom);
+  const pile = seeded(61);
+  for (let i = 0; i < 11; i += 1) {
+    const piece = chicken(['drumstick', 'thigh', 'tender'][i % 3], 0.8);
+    const angle = i < 8 ? (i / 8) * TAU : (i / 3) * TAU + 0.4;
+    const reach = i < 8 ? 0.68 : 0.22;
+    piece.position.set(Math.cos(angle) * reach, (i < 8 ? 0 : 0.16) + pile() * 0.12, Math.sin(angle) * reach);
+    piece.rotation.set(Math.PI / 2, 0, angle + (pile() - 0.5) * 0.7);
+    piece.rotation.order = 'YXZ';
+    fill.add(piece);
+  }
+  fill.position.y = BUCKET.height / 2 - 0.42;
   bucket.add(shell, inside, rim, base, fill);
   world.add(bucket);
 
+  // Something to stand on: the real shadow, plus a soft dark patch that also works where shadows are off.
+  const floor = new Group();
+  const ground = new Mesh(new PlaneGeometry(26, 14).rotateX(-Math.PI / 2), new ShadowMaterial({ color: '#1d0500', opacity: 0.34 }));
+  ground.receiveShadow = true;
+  const smudge = puffTexture('24, 4, 0');
+  const patch = new Mesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: smudge, transparent: true, depthWrite: false }));
+  patch.scale.set(5.6, 1, 4.4);
+  patch.position.y = 0.005;
+  floor.add(ground, patch);
+  world.add(floor);
+
+  // Steam
+  const mist = puffTexture('255, 246, 235');
+  const steam = Array.from({ length: STEAM }, () => {
+    const puff = new Sprite(new SpriteMaterial({ map: mist, transparent: true, depthWrite: false, opacity: 0 }));
+    world.add(puff);
+    return puff;
+  });
+
   // Table
   const table = new Group();
-  const disc = shadowed(new Mesh(new CylinderGeometry(3.6, 3.6, 0.16, 96), new MeshStandardMaterial({ color: '#c9200f', roughness: 0.8, envMapIntensity: 0.35 })));
+  const disc = shadowed(new Mesh(new CylinderGeometry(3.6, 3.6, 0.16, 96), new MeshStandardMaterial({ color: '#9c160a', roughness: 0.7, envMapIntensity: 0.35 })));
   disc.position.y = -0.1;
   const band = new Mesh(new TorusGeometry(1.42, 0.014, 6, 90).rotateX(Math.PI / 2), new MeshStandardMaterial({ color: '#ffb3a8' }));
   band.position.y = -0.01;
@@ -175,25 +201,49 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
   const at = (slot) => { const angle = (slot / 6) * TAU + Math.PI / 2; return [Math.cos(angle) * 2.35, Math.sin(angle) * 2.35]; };
   for (let slot = 0; slot < 4; slot += 1) { const [x, z] = at(slot); plates.setMatrixAt(slot, matrix.makeTranslation(x, 0, z)); }
   table.add(plates);
-  const fries = shadowed(new Mesh(friesGeometry(), new MeshStandardMaterial({ vertexColors: true, roughness: 0.6 })));
-  fries.position.set(at(3)[0], 0.06, at(3)[1]);
+  const cuts = Object.keys(food.geometry).filter((name) => name.startsWith('fry')).map((name) => food.geometry[name]);
+  const cutSizes = cuts.map((cut) => {
+    cut.computeBoundingBox();
+    const { min, max } = cut.boundingBox;
+    return { length: max.y - min.y, thick: (max.x - min.x + max.z - min.z) * 0.4 };
+  });
+  const fries = new Group();
+  const heaped = pileFries(cutSizes, FRIES);
+  cuts.forEach((cut, i) => {
+    const mine = heaped.filter(([fry]) => fry === i);
+    const batch = shadowed(new InstancedMesh(cut, food.materials.fries, mine.length));
+    mine.forEach(([, where], n) => batch.setMatrixAt(n, where));
+    fries.add(batch);
+  });
+  fries.position.set(at(3)[0], 0.01, at(3)[1]);
   table.add(fries);
   world.add(table);
 
   // Chicken
   const pieces = choreograph();
-  const flocks = pieceGeometries(small ? 24 : 36).map((geometry, kind) => {
-    const mesh = shadowed(new InstancedMesh(geometry, crumb, pieces.filter((piece) => piece.kind === kind).length));
-    mesh.frustumCulled = false;
+  // Every piece is its own mesh: the crust detail is stored per object, which instancing cannot turn with the piece.
+  for (const piece of pieces) {
+    piece.mesh = chicken(piece.kind, piece.size);
+    piece.mesh.frustumCulled = false;
+    world.add(piece.mesh);
+  }
+
+  // A few fries fly round the bucket with the chicken.
+  const flick = seeded(83);
+  const loose = Array.from({ length: LOOSE_FRIES }, (_, i) => {
+    const mesh = shadowed(new Mesh(cuts[i % cuts.length], food.materials.fries));
     world.add(mesh);
-    return mesh;
+    return {
+      mesh, angle: (i / LOOSE_FRIES) * TAU + flick(), radius: 1.6 + flick() * 1.1, y: -1.1 + flick() * 3.5, speed: 0.2 + flick() * 0.2, delay: flick(),
+      axis: new Vector3(flick() - 0.5, flick() - 0.5, flick() - 0.5).normalize(),
+    };
   });
 
   // The extras travel with the bucket from the first scene to the table.
   const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const canWrap = canTexture(canPhoto, maxAnisotropy);
-  const lidPrint = lidTexture(lidPhoto, maxAnisotropy);
-  const metal = new MeshStandardMaterial({ vertexColors: true, metalness: 0.9, roughness: 0.28, envMapIntensity: 1.6 });
+  const [lidPrint, cheddarPrint, chiliPrint] = [lidPhoto, cheddarPhoto, chiliPhoto].map((photo) => photoTexture(photo, maxAnisotropy));
+  const metal = new MeshStandardMaterial({ color: '#d9dce0', metalness: 1, roughness: 0.27, envMapIntensity: 1.7 });
   // Groups each item's parts and centres it on its own height.
   function item(height, ...meshes) {
     const inner = new Group();
@@ -203,27 +253,35 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
     group.add(inner);
     return group;
   }
-  const print = new MeshPhysicalMaterial({ map: canWrap, roughness: 0.32, clearcoat: 0.8, clearcoatRoughness: 0.12 });
-  const can = item(0, new Mesh(new CylinderGeometry(CAN.radius, CAN.radius, CAN.height, 56, 1, true).rotateY(-Math.PI / 2), print), new Mesh(canMetal(), metal));
-  const dip = (height, [cup, sauceTop], finish = smooth) => item(height, new Mesh(cup, finish), new Mesh(sauceTop, glossy));
-  const lid = new Mesh(lidGeometry(), new MeshStandardMaterial({ map: lidPrint, roughness: 0.35 }));
-  lid.position.y = 0.452;
-  const barbecue = item(0.44, new Mesh(sealedCup(), smooth), lid);
-  const baked = new MeshPhysicalMaterial({ vertexColors: true, roughness: 0.5, clearcoat: 0.45, clearcoatRoughness: 0.3 });
-  const bun = (seed) => item(0, new Mesh(bunGeometry(seed), baked));
+  const print = new MeshPhysicalMaterial({ map: canWrap, roughness: 0.4, clearcoat: 0.35, clearcoatRoughness: 0.15 });
+  const canParts = canGeometry();
+  const can = item(0, new Mesh(canParts.wall, print), new Mesh(canParts.base, metal), new Mesh(food.geometry.lid, metal));
+  // Sauces reflect little of the room, so their own colour stays strong.
+  const wet = (extra) => new MeshPhysicalMaterial({ roughness: 0.3, specularIntensity: 0.4, clearcoat: 0.25, clearcoatRoughness: 0.08, envMapIntensity: 0.45, shadowSide: DoubleSide, ...extra });
+  const ketchupParts = ketchupDish();
+  const ketchup = item(ketchupParts.height, new Mesh(ketchupParts.dish, smooth), new Mesh(ketchupParts.sauce, wet({ color: '#7d0500', roughness: 0.22 })));
+  const cheddarParts = cheddarCup();
+  const cheddar = item(cheddarParts.height, new Mesh(cheddarParts.cup, new MeshStandardMaterial({ vertexColors: true, roughness: 0.3 })), new Mesh(cheddarParts.sauce, wet({ map: cheddarPrint, color: '#c9b287' })));
+  const chiliParts = chiliCup();
+  const clear = new MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: 0.42, roughness: 0.12, side: DoubleSide, depthWrite: false });
+  const chili = item(chiliParts.height, new Mesh(chiliParts.wall, wet({ map: chiliPrint, color: '#d6c6be', clearcoat: 0.5 })), new Mesh(chiliParts.sauce, wet({ map: chiliPrint, color: '#a88c84' })), new Mesh(chiliParts.rim, clear));
+  chili.children[0].children[2].castShadow = false;
+  const barbecueParts = barbecueCup();
+  const barbecue = item(barbecueParts.height, new Mesh(barbecueParts.cup, smooth), new Mesh(barbecueParts.lid, new MeshStandardMaterial({ map: lidPrint, color: '#cfc6c2', roughness: 0.45, envMapIntensity: 0.7, side: DoubleSide })));
+  const bun = (turn) => { const roll = new Mesh(food.geometry.bread, food.materials.bread); roll.rotation.y = turn; return item(0, roll); };
   // stand: beside the bucket (x, y, z, size, lean). orbit: angle, height. dip: the dipping scene (x, y, z, size, tilt, lean).
   // serve: on the table (angle in slots, radius, height, size, lean). The cola and the bread sit on the table itself.
   const extras = [
-    { object: can, stand: [-1.62, -0.46, 0.55, 1, 0], orbit: [2.5, 1.5], dip: [1.2, 0.1, -0.8, 1.45, 0.12, -0.1], serve: [4, 2.45, 0.74, 1, 0], upright: true },
-    { object: bun(3), stand: [1.62, -0.93, 0.35, 0.95, 0], orbit: [0.5, 1.7], dip: [-1.2, -0.5, -0.7, 1.4, 0.2, 0], serve: [4.86, 2.5, 0.24, 0.98, 0] },
-    { object: bun(8), stand: [1.5, -0.42, 0.2, 0.95, -0.5], orbit: [3.5, 2], dip: [-0.75, 0.22, -0.95, 1.4, 0.5, -0.45], serve: [5.22, 2.3, 0.42, 0.98, 0.5] },
-    { object: dip(0.26, ketchupDish()), stand: [1, -1.09, 1.4, 0.92, 0], orbit: [4.4, 0.2], dip: [0, -1.02, 1, 1.5, 0.6, 0], serve: [2.5, 1.22, 0.1, 0.72, 0] },
-    { object: dip(0.44, dipGeometry('#191919', '#dc9400')), stand: [-1.02, -1, 1.35, 1, 0], orbit: [5.6, 1.1], dip: [-1.42, -1.05, 0.45, 1.3, 0.55, 0], serve: [4.46, 1.72, 0.15, 0.8, 0] },
-    { object: dip(0.44, dipGeometry('#b52c04', '#a82402', true), glossy), stand: [1.88, -1.02, 1.1, 0.85, 0], orbit: [1.6, 0.5], dip: [1.42, -1.05, 0.45, 1.3, 0.55, 0], serve: [1.5, 1.16, 0.15, 0.76, 0] },
-    { object: barbecue, stand: [-1.86, -1.04, 1.2, 0.8, 0], orbit: [0, 0.6], dip: [0.55, -0.35, -0.6, 1.2, 0.95, 0], serve: [5.5, 1.16, 0.15, 0.76, 0] },
+    { object: can, stand: [-1.62, -0.43, 0.55, 1, 0], orbit: [2.5, 1.5], dip: [1.2, 0.1, -0.8, 1.45, 0.12, -0.1], serve: [4, 2.45, 0.78, 1, 0], upright: true },
+    { object: bun(0.6), stand: [1.62, -0.93, 0.35, 0.95, 0], orbit: [0.5, 1.7], dip: [-1.2, -0.5, -0.7, 1.4, 0.2, 0], serve: [4.86, 2.5, 0.24, 0.98, 0] },
+    { object: bun(3.4), stand: [1.5, -0.42, 0.2, 0.95, -0.5], orbit: [3.5, 2], dip: [-0.75, 0.22, -0.95, 1.4, 0.5, -0.45], serve: [5.22, 2.3, 0.42, 0.98, 0.5] },
+    { object: ketchup, stand: [1, -1.09, 1.4, 0.92, 0], orbit: [4.4, 0.2], dip: [0, -1.02, 1, 1.5, 0.6, 0], serve: [2.5, 1.22, 0.1, 0.72, 0] },
+    { object: cheddar, stand: [-1.02, -1.02, 1.35, 1, 0], orbit: [5.6, 1.1], dip: [-1.42, -1.05, 0.45, 1.3, 0.55, 0], serve: [4.46, 1.72, 0.15, 0.8, 0] },
+    { object: chili, stand: [1.88, -1.06, 1.1, 0.85, 0], orbit: [1.6, 0.5], dip: [1.42, -1.05, 0.45, 1.3, 0.55, 0], serve: [1.5, 1.16, 0.15, 0.76, 0] },
+    { object: barbecue, stand: [-1.86, -1.07, 1.2, 0.8, 0], orbit: [0, 0.6], dip: [0.55, -0.35, -0.6, 1.2, 0.95, 0], serve: [5.5, 1.16, 0.15, 0.76, 0] },
   ];
   for (const { object } of extras) world.add(object);
-  const dunker = shadowed(new Mesh(dippedGeometry(small ? 28 : 44), crumb));
+  const dunker = shadowed(new Mesh(food.geometry.drumstick, food.materials.dipped));
   world.add(dunker);
 
   const view = { width: 1, height: 1, wide: 1, tall: 1, landscape: true };
@@ -237,15 +295,15 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
     camera.updateProjectionMatrix();
     view.tall = 2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360);
     view.wide = view.tall * camera.aspect;
-    sauce.uniforms.uSize.value.set(view.width, view.height);
-    sauce.uniforms.uPixel.value = ratio;
-    sauce.uniforms.uCheck.value = clamp(window.innerWidth * 0.07, 52, 104);
+    backdrop.uniforms.uSize.value.set(view.width, view.height);
+    backdrop.uniforms.uPixel.value = ratio;
+    backdrop.uniforms.uCheck.value = clamp(window.innerWidth * 0.07, 52, 104);
   }
   resize();
   const sizes = new ResizeObserver(resize);
   sizes.observe(stage);
 
-  // Pointer: the sauce follows it, the bucket leans to it, and a sideways drag spins the bucket.
+  // Pointer: the bucket leans to it, and a sideways drag spins the bucket.
   const pointer = { x: 0, y: 0, active: 0, drag: null, moved: 0 };
   const lean = { x: 0, y: 0 };
   let spin = 0;
@@ -293,8 +351,7 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
     }
   }
 
-  const drops = Array.from({ length: DROPS }, (_, i) => ({ x: 0, y: 0, phase: i * 2.4, reach: 0.3 + (i % 3) * 0.13, size: 0.055 + (i % 4) * 0.014 }));
-  const scratch = { a: new Vector3(), b: new Vector3(), c: new Vector3(), qa: new Quaternion(), qb: new Quaternion(), qc: new Quaternion(), size: new Vector3() };
+  const scratch = { a: new Vector3(), b: new Vector3(), c: new Vector3(), qa: new Quaternion(), qb: new Quaternion(), qc: new Quaternion() };
   const turned = new Euler();
   let progress = 0;
   let clock = 0;
@@ -317,8 +374,7 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
     const fit = Math.min(1, wide / (landscape ? 3.7 : 4), tall / 6.4);
 
     // Backdrop
-    const u = sauce.uniforms;
-    u.uTime.value = clock;
+    const u = backdrop.uniforms;
     let index = 0;
     let flood = clamp(clock / INTRO);
     flood = flood * flood * (3 - 2 * flood);
@@ -333,30 +389,11 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
     u.uBase.value = COLORS[index];
     u.uNext.value = COLORS[index + 1];
     u.uFlood.value = flood;
-    u.uPour.value = index === 0 ? 1 : 0;
+    u.uDown.value = index === 0 ? 1 : 0;
     u.uCloth.value.set(index === 5 ? 1 : 0, index === 4 ? 1 : 0);
-    const calm = index === 5 ? 0 : 1;
-    const halfX = view.width / Math.min(view.width, view.height) / 2;
-    const halfY = view.height / Math.min(view.width, view.height) / 2;
-    drops.forEach((drop, i) => {
-      const angle = clock * (0.22 + i * 0.03) + drop.phase;
-      let x = Math.cos(angle) * halfX * (0.5 + drop.reach);
-      let y = Math.sin(angle * 1.3) * halfY * (0.45 + drop.reach);
-      // Keep the drops off the words: they stay on the bucket's side, or below the text on a phone.
-      const shield = (px, py) => {
-        if (!landscape) return [px, Math.min(py, halfY * (index === 1 ? 0.5 : 0.3))];
-        if (index === 2 || index === 4) return [px > 0.08 ? 0.16 - px : px, py];
-        if (index === 3) return [px < 0.18 ? 0.36 - px : px, py];
-        return [px, index === 1 && Math.abs(px) > 0.2 ? Math.sign(py || 1) * Math.max(Math.abs(py), 0.27) : py];
-      };
-      if (i < 3 && pointer.active) { x = mix(x, pointer.x, 0.86 - i * 0.12); y = mix(y, pointer.y, 0.86 - i * 0.12); }
-      [x, y] = shield(x, y);
-      const pull = 1 - Math.exp(-delta * (5 - i * 0.4));
-      drop.x = mix(drop.x, x, pull);
-      drop.y = mix(drop.y, y, pull);
-      const size = drop.size * (1 + 0.15 * Math.sin(clock * 1.4 + i)) * calm * clamp(clock * 2);
-      u.uDrops.value[i].set(drop.x, drop.y, size);
-    });
+    // The first and last colours have to meet the page exactly, so they stay flat.
+    const flat = (i) => (i === 0 || i >= 5 ? 0 : 1);
+    u.uLit.value.set(flat(index), flat(index + 1));
 
     // Words
     const active = p < 0.13 ? 0 : p > 0.17 && p < 0.34 ? 1 : p > 0.39 && p < 0.56 ? 2 : p > 0.61 && p < 0.79 ? 3 : p > 0.85 ? 4 : -1;
@@ -390,6 +427,24 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
       'XYZ',
     );
     bucket.updateMatrix();
+    const unit = Math.min(wide, tall);
+    u.uLight.value.set(bucket.position.x / unit, (landscape ? 0.06 : -0.08));
+    const standing = (1 - ramp(p, 0.1, 0.17)) * arrive + ramp(p, 0.56, 0.64) * (1 - ramp(p, 0.77, 0.81));
+    floor.visible = standing > 0.01;
+    floor.position.set(bucket.position.x, bucket.position.y - (BUCKET.height / 2 + 0.01) * scale, 0);
+    floor.rotation.x = 0.14;
+    floor.scale.setScalar(scale);
+    ground.material.opacity = 0.34 * standing;
+    patch.material.opacity = 0.62 * standing;
+    steam.forEach((puff, i) => {
+      const life = (clock * 0.16 + i / STEAM) % 1;
+      const drift = Math.sin(clock * 0.5 + i * 2.1);
+      puff.visible = standing > 0.01;
+      puff.position.set(bucket.position.x + (drift * 0.35 + (i % 3 - 1) * 0.5) * scale, bucket.position.y + (2 + life * 1.9) * scale, 0.4);
+      puff.scale.set((1 + life * 1.3) * scale, (1.5 + life * 1.6) * scale, 1);
+      puff.material.rotation = drift * 0.5;
+      puff.material.opacity = Math.sin(life * Math.PI) * 0.17 * standing;
+    });
 
     // Table: rises flat while the view swings overhead.
     const tableSize = Math.min(1, (wide * (landscape ? 0.5 : 1.12)) / 7.2, (tall * 0.61) / 7.2);
@@ -401,12 +456,11 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
     table.rotation.y = (1 - served) * 1.6 + spin + clock * 0.05;
     table.updateMatrix();
     const grown = ramp(p, 0.88, 0.95);
-    fries.scale.setScalar(Math.max(0.001, 1.12 * grown * (1 + Math.sin(grown * Math.PI) * 0.18)));
+    fries.scale.setScalar(Math.max(0.001, 1.05 * grown * (1 + Math.sin(grown * Math.PI) * 0.18)));
 
     // Chicken
-    const { a, b, c, qa, qb, qc, size } = scratch;
+    const { a, b, c, qa, qb, qc } = scratch;
     const roam = landscape ? 1 : Math.min(1, wide / 5);
-    const slots = [0, 0, 0];
     for (const piece of pieces) {
       if (piece.speed || piece.hop) {
         piece.speed -= 15 * delta;
@@ -440,10 +494,24 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
         a.y += Math.sin(down * Math.PI) * 2.2;
         qa.slerp(qc, down);
       }
-      size.setScalar(piece.size * mix(mix(scale, scale * 0.94, out), 0.8, down));
-      flocks[piece.kind].setMatrixAt(slots[piece.kind]++, matrix.compose(a, qa, size));
+      piece.mesh.position.copy(a);
+      piece.mesh.quaternion.copy(qa);
+      sizeChicken(piece.mesh, piece.kind, piece.size * mix(mix(scale, scale * 0.94, out), 0.8, down));
     }
-    for (const flock of flocks) flock.instanceMatrix.needsUpdate = true;
+
+    // Loose fries leave the bucket and drop back into it.
+    for (const { mesh, angle, radius, y, speed, delay, axis } of loose) {
+      const out = clamp(burst * 1.35 - delay * 0.35);
+      mesh.visible = out > 0.001;
+      if (!mesh.visible) continue;
+      const now = angle + clock * speed + p * 7 + spin * 0.6;
+      a.set(0, BUCKET.height / 2 - 0.2, 0).applyMatrix4(bucket.matrix);
+      b.set(bucket.position.x + Math.cos(now) * radius * roam, bucket.position.y + (y + Math.sin(clock + angle) * 0.1) * fit, Math.sin(now) * radius * 0.8 * roam);
+      mesh.position.copy(a.lerp(b, out));
+      mesh.position.y += Math.sin(out * Math.PI) * 0.9 * fit;
+      mesh.quaternion.setFromAxisAngle(axis, clock * 0.7 + p * 16 + angle * 3);
+      mesh.scale.setScalar(scale * mix(0.6, 1, out));
+    }
 
     // Extras
     const dipSize = fit * (landscape ? 1.12 : 0.92);
@@ -548,7 +616,7 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
       object.material?.dispose();
       if (object.isInstancedMesh) object.dispose();
     });
-    for (const texture of [wrap, canWrap, lidPrint]) texture.dispose();
+    for (const texture of [wrap, canWrap, lidPrint, cheddarPrint, chiliPrint, smudge, mist, ...food.textures]) texture.dispose();
     environment.dispose();
     renderer.dispose();
   }

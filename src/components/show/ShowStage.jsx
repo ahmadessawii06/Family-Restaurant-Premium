@@ -5,6 +5,7 @@ import logo from '../../assets/logo.png';
 import '../../styles/show.css';
 
 const photos = `${import.meta.env.BASE_URL}images/menu/`;
+const models = `${import.meta.env.BASE_URL}models/show/`;
 
 /** The scroll-driven 3D opening. The words are ordinary HTML over the canvas, so they stay readable and selectable. */
 export default function ShowStage({ onFail }) {
@@ -20,8 +21,13 @@ export default function ShowStage({ onFail }) {
     // three.js is large, so it is only downloaded here.
     import('./scene.js')
       .then(({ startShow }) => (cancelled ? null : startShow({
-        canvas: canvas.current, stage: stage.current, track: track.current, logo,
-        photos: { can: `${photos}kwkakwla330m.webp`, barbecue: `${photos}albh-sws-barbkyw.webp` },
+        canvas: canvas.current, stage: stage.current, track: track.current, logo, models,
+        photos: {
+          can: `${photos}kwkakwla330m.webp`,
+          barbecue: `${photos}albh-sws-barbkyw.webp`,
+          cheddar: `${photos}albh-sws-jbnh-tshydr.webp`,
+          chili: `${photos}albh-sws-swyt-tshyly.webp`,
+        },
         onScene: setScene, onLost: onFail,
       })))
       .then((controls) => {

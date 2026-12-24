@@ -66,13 +66,15 @@ test('shared category and dish links, and reduced motion, skip the opening', asy
 test.describe('without the service worker', () => {
   // The worker would fetch the blocked file itself, out of the test's reach.
   test.use({ serviceWorkers: 'block' });
-  test('if the 3D code cannot load, the turning table takes over', async ({ page }) => {
-    await allowShow(page);
-    await page.route((url) => /\/scene(-[\w-]+)?\.js$/.test(url.pathname), (route) => route.abort());
-    await page.goto('/');
-    await expect(page.locator('.show')).toHaveCount(0);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('صحتين وعافية');
-  });
+  for (const [what, file] of [['3D code', /\/scene(-[\w-]+)?\.js$/], ['scanned food', /\/pieces\.bin$/]]) {
+    test(`if the ${what} cannot load, the turning table takes over`, async ({ page }) => {
+      await allowShow(page);
+      await page.route((url) => file.test(url.pathname), (route) => route.abort());
+      await page.goto('/');
+      await expect(page.locator('.show')).toHaveCount(0);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('صحتين وعافية');
+    });
+  }
 });
 
 test('the opening fits every screen size without sideways scrolling', async ({ page }) => {

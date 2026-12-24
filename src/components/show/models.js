@@ -1,9 +1,7 @@
 import {
-  BufferAttribute, CanvasTexture, CircleGeometry, Color, CylinderGeometry, BoxGeometry, IcosahedronGeometry, LatheGeometry,
-  SphereGeometry, SRGBColorSpace, TorusGeometry, Vector2, Vector3, Matrix4, Euler, Quaternion,
+  BufferAttribute, BufferGeometry, CanvasTexture, Color, Euler, Float32BufferAttribute, LatheGeometry, Matrix4, Object3D, Quaternion, SRGBColorSpace, Texture, TorusGeometry, Vector2, Vector3,
 } from 'three';
-import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { SimplexNoise } from 'three/addons/math/SimplexNoise.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const BUCKET = { top: 1.36, bottom: 1.02, height: 2.45 };
 
@@ -33,167 +31,7 @@ const place = (geometry, position, rotation = [0, 0, 0]) => geometry.applyMatrix
   new Matrix4().compose(new Vector3(...position), new Quaternion().setFromEuler(new Euler(...rotation)), new Vector3(1, 1, 1)),
 );
 
-const DEEP = new Color('#421402');
-const GOLD = new Color('#b04f04');
-const CRUMB = new Color('#f09a22');
-const KETCHUP = new Color('#960802');
-
-/** 1 at the middle of a crumb, falling to 0 between crumbs. */
-function crumbs(x, y, z) {
-  const ix = Math.floor(x); const iy = Math.floor(y); const iz = Math.floor(z);
-  let nearest = 9;
-  for (let a = -1; a < 2; a += 1) for (let b = -1; b < 2; b += 1) for (let c = -1; c < 2; c += 1) {
-    const cx = ix + a; const cy = iy + b; const cz = iz + c;
-    const h = Math.sin(cx * 127.1 + cy * 311.7 + cz * 74.7) * 43758.5453;
-    const u = h - Math.floor(h);
-    const v = (h * 7.13) - Math.floor(h * 7.13);
-    const w = (h * 3.77) - Math.floor(h * 3.77);
-    const dx = cx + u - x; const dy = cy + v - y; const dz = cz + w - z;
-    nearest = Math.min(nearest, dx * dx + dy * dy + dz * dz);
-  }
-  return Math.max(0, 1 - nearest * 1.25);
-}
-
-/** Wraps a body shape in fried crust: clusters of round crumbs, with smoother golden skin between them. */
-function crust(shape, detail, seed, { rough = 1, dip } = {}) {
-  const base = new IcosahedronGeometry(1, detail);
-  base.deleteAttribute('uv');
-  base.deleteAttribute('normal');
-  const geometry = mergeVertices(base);
-  const noise = new SimplexNoise({ random: seeded(seed) });
-  const position = geometry.attributes.position;
-  const colors = new Float32Array(position.count * 3);
-  const direction = new Vector3();
-  const point = new Vector3();
-  const color = new Color();
-  for (let i = 0; i < position.count; i += 1) {
-    direction.fromBufferAttribute(position, i);
-    shape(point.copy(direction), direction);
-    const { x, y, z } = point;
-    const lumps = noise.noise3d(x * 2.4, y * 2.4, z * 2.4);
-    const patch = Math.min(1, Math.max(0.15, 0.62 + noise.noise3d(x * 3.1 + 7, y * 3.1, z * 3.1) * 0.75));
-    const big = crumbs(x * 6 + seed, y * 6, z * 6);
-    const fine = crumbs(x * 12.5, y * 12.5 + seed, z * 12.5);
-    const grain = (big * big * 0.13 + fine * 0.075) * patch;
-    point.addScaledVector(direction, (lumps * 0.05 + grain - 0.05) * rough);
-    position.setXYZ(i, point.x, point.y, point.z);
-    const tone = Math.min(1, Math.max(0, big * 0.5 + fine * 0.5 * patch + lumps * 0.1 + (1 - patch) * 0.3 - 0.04));
-    if (tone < 0.5) color.lerpColors(DEEP, GOLD, tone * 2);
-    else color.lerpColors(GOLD, CRUMB, tone * 2 - 1);
-    if (dip !== undefined) color.lerp(KETCHUP, Math.min(1, Math.max(0, (dip + lumps * 0.12 - y) * 16)));
-    color.toArray(colors, i * 3);
-  }
-  geometry.setAttribute('color', new BufferAttribute(colors, 3));
-  geometry.computeVertexNormals();
-  return geometry;
-}
-
-function drumstick(detail, options) {
-  const meat = crust((p) => {
-    const along = (p.y + 1) / 2;
-    const width = 0.47 * (1 - 0.62 * along ** 1.7);
-    p.set(p.x * width, p.y * 0.68 - 0.12, p.z * width);
-  }, detail, 11, options);
-  const bone = [
-    paint(place(new CylinderGeometry(0.075, 0.09, 0.42, 10), [0, 0.7, 0]), '#f3dfba'),
-    paint(place(new SphereGeometry(0.105, 12, 8), [0.055, 0.92, 0]), '#f8ead0'),
-    paint(place(new SphereGeometry(0.105, 12, 8), [-0.055, 0.92, 0]), '#f8ead0'),
-  ];
-  return mergeGeometries([meat, ...bone].map(part));
-}
-const strip = (detail) => part(crust((p) => p.set(p.x * 0.24 + Math.sin(p.y * 2.2) * 0.09, p.y * 0.78, p.z * 0.2), detail, 23));
-const thigh = (detail) => part(crust((p) => p.set(p.x * 0.52, p.y * 0.4 + p.x * p.x * 0.12, p.z * 0.4), detail, 37));
-
-/** The drumstick that gets dunked, its tip already red with ketchup. */
-export const dippedGeometry = (detail) => drumstick(detail, { dip: -0.34 });
-export const pieceGeometries = (detail) => [drumstick(detail), strip(detail), thigh(detail)];
-
-/** What stays in the bucket once the pieces have jumped out. */
-export function fillGeometry(detail) {
-  return part(crust((p) => p.set(p.x * 1.02, p.y * 0.2, p.z * 1.02), detail, 51, { rough: 2 }));
-}
-
-export function friesGeometry() {
-  const random = seeded(77);
-  const tones = ['#f0a81c', '#f7bd35', '#e8981a', '#fbc94a'];
-  return mergeGeometries(Array.from({ length: 58 }, (_, i) => {
-    const reach = (1 - i / 80) * 0.44;
-    const angle = random() * Math.PI * 2;
-    return part(paint(place(
-      new BoxGeometry(0.085, 0.6 + random() * 0.32, 0.085),
-      [Math.cos(angle) * reach * random(), 0.07 + i * 0.0085, Math.sin(angle) * reach * random()],
-      [Math.PI / 2 + (random() - 0.5) * 0.55, 0, random() * Math.PI],
-    ), tones[i % 4]));
-  }));
-}
-
 const lathe = (points, segments = 48) => new LatheGeometry(points.map(([x, y]) => new Vector2(x, y)), segments);
-
-// The swirled surface of a sauce, from the rim of its cup to the middle.
-const swirl = (radius, y, color) => paint(lathe(Array.from({ length: 24 }, (_, i) => {
-  const r = 1 - i / 23;
-  return [r * radius, y + (1 - r) * 0.05 + Math.sin(r * 15) * 0.012];
-})), color);
-
-const CUP = [[0, 0], [0.3, 0], [0.33, 0.03], [0.41, 0.4], [0.45, 0.41], [0.45, 0.44], [0.39, 0.44], [0.37, 0.33]];
-/** The menu's open sauce cups: [cup, sauce]. A ribbed cup is the clear one, coloured by what is inside it. */
-export function dipGeometry(cup, sauce, ribbed = false) {
-  const wall = lathe(CUP, 96);
-  if (ribbed) {
-    const p = wall.attributes.position;
-    for (let i = 0; i < p.count; i += 1) {
-      if (p.getY(i) > 0.4) continue;
-      const push = 1 + Math.cos(Math.atan2(p.getZ(i), p.getX(i)) * 24) * 0.03;
-      p.setX(i, p.getX(i) * push);
-      p.setZ(i, p.getZ(i) * push);
-    }
-    wall.computeVertexNormals();
-  }
-  return [part(paint(wall, cup)), part(swirl(0.385, 0.375, sauce))];
-}
-/** The sealed barbecue cup; its lid is printed with the menu photo. */
-export const sealedCup = () => part(paint(lathe(CUP), '#ffffff'));
-export const lidGeometry = () => new CircleGeometry(0.47, 48).rotateX(-Math.PI / 2);
-export function lidTexture(photo, anisotropy) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 512;
-  const k = photo.naturalWidth / 400;
-  // The photo shows the round lid at an angle, so stretch it back into a circle.
-  canvas.getContext('2d').drawImage(photo, 44 * k, 75 * k, 312 * k, 212 * k, 0, 0, 512, 512);
-  return finish(new CanvasTexture(canvas), anisotropy);
-}
-
-/** Ketchup in an ordinary dish, white enamel with a navy rim like the site's plates. */
-export function ketchupDish() {
-  return [
-    mergeGeometries([
-      part(paint(lathe([[0, 0], [0.34, 0], [0.38, 0.03], [0.6, 0.23], [0.64, 0.25], [0.6, 0.27], [0.5, 0.19]], 64), '#ffffff')),
-      part(paint(place(new TorusGeometry(0.625, 0.022, 10, 64), [0, 0.255, 0], [Math.PI / 2, 0, 0]), '#1a1e5a')),
-    ]),
-    part(swirl(0.53, 0.2, '#8a0602')),
-  ];
-}
-
-export function bunGeometry(seed) {
-  const noise = new SimplexNoise({ random: seeded(seed) });
-  const bun = new SphereGeometry(0.52, 56, 36);
-  const p = bun.attributes.position;
-  const colors = new Float32Array(p.count * 3);
-  const crumb = new Color('#eebb70');
-  const baked = new Color('#b4560c');
-  const color = new Color();
-  for (let i = 0; i < p.count; i += 1) {
-    const x = p.getX(i); const y = p.getY(i); const z = p.getZ(i);
-    const dent = noise.noise3d(x * 2.6, y * 2.6, z * 2.6) * 0.03;
-    p.setXYZ(i, x * (1 + dent), y * (y > 0 ? 0.72 : 0.5) + dent * 0.4, z * (1 + dent));
-    const bake = Math.min(1, Math.max(0, 0.32 + y * 1.9 + noise.noise3d(x * 4, y * 4, z * 4) * 0.12));
-    color.lerpColors(crumb, baked, bake).toArray(colors, i * 3);
-  }
-  bun.setAttribute('color', new BufferAttribute(colors, 3));
-  bun.computeVertexNormals();
-  return part(bun);
-}
 
 function finish(texture, anisotropy) {
   texture.colorSpace = SRGBColorSpace;
@@ -201,29 +39,233 @@ function finish(texture, anisotropy) {
   return texture;
 }
 
-export const CAN = { radius: 0.31, height: 1.36 };
-/** The can from the menu photo, unrolled so it can be wrapped around a cylinder (once in front, once behind). */
+/** A menu photo worn directly by a model whose texture coordinates point into it. */
+export function photoTexture(photo, anisotropy) {
+  const texture = finish(new Texture(photo), anisotropy);
+  texture.needsUpdate = true;
+  return texture;
+}
+
+const TAU = Math.PI * 2;
+/** A round surface from its middle out. `shape(r, angle)` gives [x, y, z] and, for a photo, [u, v] measured from its top left. */
+function disc(rings, segments, shape) {
+  const position = [];
+  const uv = [];
+  const index = [];
+  const add = (r, angle) => {
+    const [x, y, z, u = 0, v = 0] = shape(r, angle);
+    position.push(x, y, z);
+    uv.push(u, 1 - v);
+  };
+  add(0, 0);
+  for (let ring = 1; ring <= rings; ring += 1) {
+    for (let s = 0; s < segments; s += 1) {
+      add(ring / rings, (s / segments) * TAU);
+      const here = 1 + (ring - 1) * segments;
+      const next = (s + 1) % segments;
+      if (ring === 1) index.push(0, here + next, here + s);
+      else index.push(here - segments + s, here - segments + next, here + s, here - segments + next, here + next, here + s);
+    }
+  }
+  return surface(position, uv, index);
+}
+function surface(position, uv, index) {
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(position, 3));
+  geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2));
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+/** The menu's cheddar: a black cup, and the sauce piled into a soft peak. Its photo is laid back over the same shape. */
+export function cheddarCup() {
+  const radius = 0.395;
+  const peak = (r) => 0.2 * (1 - r * r) ** 1.35 + 0.035 * Math.exp(-((r / 0.09) ** 2));
+  return {
+    height: 0.4,
+    cup: part(paint(lathe([[0, 0], [0.27, 0], [0.295, 0.015], [0.305, 0.04], [0.375, 0.345], [0.42, 0.352], [0.436, 0.366], [0.436, 0.384], [0.424, 0.396], [0.406, 0.396], [0.392, 0.38], [0.385, 0.34]], 72), '#1b1b1c')),
+    sauce: disc(30, 72, (r, angle) => {
+      const x = Math.cos(angle) * r;
+      const z = Math.sin(angle) * r;
+      // Folds left by the spoon, winding in to the peak.
+      const fold = 0.011 * Math.sin(angle * 2 + r * 15) * Math.sin(Math.PI * Math.min(1, r * 1.05));
+      return [x * radius, 0.374 + (peak(r) + fold) * radius, z * radius, (264 + x * 194) / 523, (163 + z * 68 - peak(r) * 187) / 523];
+    }),
+  };
+}
+
+const RIBS = 44;
+/** The menu's sweet chili: a clear ribbed cup, so its wall shows the sauce with the seeds and pepper in it. */
+export function chiliCup() {
+  const rows = 8;
+  const segments = RIBS * 6;
+  const position = [];
+  const uv = [];
+  const index = [];
+  for (let row = 0; row <= rows; row += 1) {
+    const t = row / rows;
+    for (let s = 0; s < segments; s += 1) {
+      const angle = (s / segments) * TAU;
+      const rounded = t > 0.8 ? 1 - ((t - 0.8) / 0.2) ** 2 * 0.07 : 1;
+      const r = (0.4 - t * 0.055) * rounded * (1 + Math.cos(angle * RIBS) * 0.011);
+      position.push(Math.cos(angle) * r, 0.33 * (1 - t), Math.sin(angle) * r);
+      // The photo shows the front half; the back repeats it mirrored, so there is no seam.
+      const turn = Math.asin(Math.sin(angle - Math.PI / 2)) * 0.86;
+      uv.push((257 + Math.sin(turn) * (180 - t * 30)) / 519, 1 - (232 + Math.cos(turn) * 58 + t * (133 + Math.cos(turn) * 4)) / 519);
+      if (row === rows) continue;
+      const a = row * segments + s;
+      const b = row * segments + ((s + 1) % segments);
+      index.push(a, b, a + segments, b, b + segments, a + segments);
+    }
+  }
+  // Close the bottom, so the cup throws a whole shadow.
+  const last = rows * segments;
+  for (let s = 1; s < segments - 1; s += 1) index.push(last, last + s, last + s + 1);
+  return {
+    height: 0.36,
+    wall: surface(position, uv, index),
+    sauce: disc(16, 72, (r, angle) => {
+      const x = Math.cos(angle) * r;
+      const z = Math.sin(angle) * r;
+      const lumps = 0.005 * Math.sin(x * 4.1 + z * 2.3 + Math.sin(z * 3.7) * 1.6) * (1 - r ** 4);
+      return [x * 0.392, 0.325 + lumps + r ** 10 * 0.008, z * 0.392, (258 + x * 188) / 519, (195 + z * 80) / 519];
+    }),
+    rim: lathe([[0.392, 0.32], [0.402, 0.35], [0.452, 0.354], [0.458, 0.348], [0.456, 0.334], [0.45, 0.342], [0.408, 0.338], [0.4, 0.318]], 72),
+  };
+}
+
+// The barbecue lid's outline: [angle in degrees, distance], round except for the tab that peels it open.
+const LID = [[0, 0.985], [22, 0.985], [33, 1.04], [44, 1.23], [52, 1.41], [58, 1.47], [66, 1.4], [74, 1.2], [80, 1.07], [90, 0.985], [360, 0.985]];
+export function barbecueCup() {
+  const reach = (angle) => {
+    const degrees = (angle / TAU) * 360;
+    const i = LID.findIndex(([at]) => at > degrees);
+    const [from, a] = LID[i - 1];
+    const [to, b] = LID[i];
+    const t = (degrees - from) / (to - from);
+    return a + (b - a) * t * t * (3 - 2 * t);
+  };
+  return {
+    height: 0.36,
+    cup: part(paint(lathe([[0, 0], [0.29, 0], [0.325, 0.02], [0.35, 0.07], [0.41, 0.33], [0.462, 0.338], [0.466, 0.35]], 72), '#f4f1ea')),
+    lid: disc(26, 144, (share, angle) => {
+      const r = share * reach(angle);
+      const x = Math.cos(angle) * r;
+      const z = Math.sin(angle) * r;
+      const seal = 0.006 * Math.exp(-(((r - 0.91) / 0.035) ** 2));
+      const foil = 0.0016 * Math.sin(x * 23 + z * 9) * Math.sin(z * 19 - x * 6);
+      const bend = r > 1 ? (r - 1) ** 1.4 * 0.22 : 0;
+      return [x * 0.475, 0.354 + seal + foil - bend, z * 0.475, (320 + x * 266) / 640, (291 + z * 187) / 640];
+    }),
+  };
+}
+
+/** Ketchup in an ordinary dish, white enamel with a navy rim like the site's plates. */
+export function ketchupDish() {
+  return {
+    height: 0.27,
+    dish: mergeGeometries([
+      part(paint(lathe([[0, 0], [0.34, 0], [0.38, 0.03], [0.6, 0.23], [0.64, 0.25], [0.6, 0.265], [0.5, 0.17], [0.38, 0.09], [0, 0.08]], 72), '#ffffff')),
+      part(paint(place(new TorusGeometry(0.625, 0.022, 10, 64), [0, 0.255, 0], [Math.PI / 2, 0, 0]), '#1a1e5a')),
+    ]),
+    // Thick and poured: an uneven edge that stands up from the dish, and folds where it was spooned.
+    sauce: disc(44, 128, (r, angle) => {
+      const edge = 0.485 + 0.012 * Math.sin(angle * 3 + 1) + 0.008 * Math.sin(angle * 5 + 2.4) + 0.005 * Math.sin(angle * 9);
+      const x = Math.cos(angle) * r;
+      const z = Math.sin(angle) * r;
+      const inner = Math.max(0, 1 - r ** 5);
+      const fold = Math.max(0, Math.sin(angle + r * 7.5)) ** 2 * 0.034 * Math.min(1, r * 2.4);
+      const lump = 0.009 * Math.sin(x * 5.3 + 1.2) * Math.sin(z * 6.1 + x * 2) + 0.004 * Math.sin(x * 13 - z * 9);
+      return [x * edge, 0.148 + 0.066 * Math.sqrt(inner) + (fold + lump) * inner, z * edge];
+    }),
+  };
+}
+
+export const CAN = { radius: 0.31, height: 1.6 };
+// The print runs from just above the base to the lid's seam, as on the menu's can.
+const PRINT = [0.036, 0.9665];
+/** The can from the menu photo, unrolled so it can be wrapped around the can (once in front, once behind). */
 export function canTexture(photo, anisotropy) {
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
-  canvas.height = 720;
+  canvas.height = 1024;
   const c = canvas.getContext('2d');
   const scale = photo.naturalWidth / 621;
+  const top = 41;
+  const shoulder = 66;
+  const bottom = 572;
+  const split = ((shoulder - top) / (bottom - top)) * 1024;
   for (let x = 0; x < 512; x += 1) {
-    // Stay off the photo's outer edge, where the print is too squeezed to unroll.
-    const across = 310 + Math.sin(((x + 0.5) / 512 - 0.5) * Math.PI) * 106;
-    for (const offset of [0, 512]) c.drawImage(photo, across * scale, 64 * scale, scale, 504 * scale, x + offset, 0, 1, 720);
+    // Stay off the photo's outer edge, where the print is too squeezed to unroll, and follow the narrower neck.
+    const turn = Math.sin(((x + 0.5) / 512 - 0.5) * Math.PI);
+    for (const offset of [0, 512]) {
+      c.drawImage(photo, (310.5 + turn * 94) * scale, top * scale, scale, (shoulder - top) * scale, x + offset, 0, 1, split + 1);
+      c.drawImage(photo, (310.5 + turn * 106) * scale, shoulder * scale, scale, (bottom - shoulder) * scale, x + offset, split, 1, 1024 - split);
+    }
   }
   return finish(new CanvasTexture(canvas), anisotropy);
 }
-export function canMetal() {
-  const { radius: r, height: h } = CAN;
-  const steel = (points) => part(paint(lathe(points), '#d5d9de'));
-  return mergeGeometries([
-    steel([[0, -h / 2 - 0.05], [r * 0.78, -h / 2 - 0.08], [r * 0.86, -h / 2 - 0.06], [r, -h / 2]]),
-    steel([[r, h / 2], [r * 0.9, h / 2 + 0.07], [r * 0.9, h / 2 + 0.1], [r * 0.84, h / 2 + 0.1], [r * 0.82, h / 2 + 0.06], [0, h / 2 + 0.06]]),
-    part(paint(place(new TorusGeometry(0.06, 0.018, 8, 20).rotateX(Math.PI / 2).scale(1, 1, 1.5), [0, h / 2 + 0.075, 0.05]), '#b9bec6')),
-  ]);
+// Radius up the can, measured from the model its lid comes from.
+const CAN_WALL = [[0.036, 0.957], [0.041, 0.975], [0.046, 0.992], [0.056, 1], [0.12, 1], [0.93, 1], [0.936, 0.995], [0.945, 0.98], [0.952, 0.968], [0.96, 0.95], [0.9665, 0.935]];
+const CAN_BASE = [[0.033, 0], [0.033, 0.2], [0.023, 0.45], [0.008, 0.63], [0, 0.71], [0, 0.79], [0.006, 0.85], [0.019, 0.9], [0.036, 0.957]];
+export function canGeometry() {
+  const line = (points) => points.map(([y, r]) => [r * CAN.radius, (y - 0.5) * CAN.height]);
+  const wall = lathe(line(CAN_WALL), 72);
+  const { position, uv } = wall.attributes;
+  for (let i = 0; i < uv.count; i += 1) uv.setY(i, (position.getY(i) / CAN.height + 0.5 - PRINT[0]) / (PRINT[1] - PRINT[0]));
+  return { wall: wall.rotateY(-Math.PI / 2), base: lathe(line(CAN_BASE), 72) };
+}
+
+/**
+ * Drops fries on a plate one at a time. Each lies on whatever is already under it, so the heap has no fries passing through others.
+ * Returns [fry, matrix] pairs.
+ */
+export function pileFries(sizes, count) {
+  const random = seeded(411);
+  const cells = 48;
+  const width = 1.5;
+  const heap = new Float32Array(cells * cells);
+  const cell = (x, z) => {
+    const i = Math.floor((x / width + 0.5) * cells);
+    const j = Math.floor((z / width + 0.5) * cells);
+    return i < 0 || j < 0 || i >= cells || j >= cells ? -1 : j * cells + i;
+  };
+  const steps = Array.from({ length: 13 }, (_, i) => i / 6 - 1);
+  const dummy = new Object3D();
+  dummy.rotation.order = 'YXZ';
+  return Array.from({ length: count }, (_, n) => {
+    const fry = n % sizes.length;
+    const { length, thick } = sizes[fry];
+    let best = null;
+    for (let attempt = 0; attempt < 14; attempt += 1) {
+      const angle = random() * TAU;
+      const out = Math.sqrt(random()) * (0.54 - 0.34 * (n / count));
+      const x = Math.cos(angle) * out;
+      const z = Math.sin(angle) * out;
+      const yaw = random() * TAU;
+      const under = steps.map((s) => heap[cell(x + Math.sin(yaw) * s * length * 0.5, z + Math.cos(yaw) * s * length * 0.5)] || 0);
+      const high = (from, to) => Math.max(...under.slice(from, to));
+      const pitch = Math.max(-0.5, Math.min(0.5, Math.atan2(high(7, 13) - high(0, 6), length * 0.62)));
+      const y = Math.max(...under.map((h, i) => h - Math.tan(pitch) * steps[i] * length * 0.5));
+      if (!best || y < best.y) best = { x, z, yaw, pitch, y };
+    }
+    const { x, z, yaw, pitch, y } = best;
+    for (const s of steps) {
+      for (const side of [-0.4, 0, 0.4]) {
+        const at = cell(
+          x + Math.sin(yaw) * s * length * 0.5 + Math.cos(yaw) * side * thick,
+          z + Math.cos(yaw) * s * length * 0.5 - Math.sin(yaw) * side * thick,
+        );
+        if (at >= 0) heap[at] = Math.max(heap[at], y + Math.tan(pitch) * s * length * 0.5 + thick * 0.52);
+      }
+    }
+    dummy.position.set(x, y + thick * 0.45, z);
+    // The fry's length runs up its own Y axis; lay it down, point it, then tip it to rest on its neighbours.
+    dummy.rotation.set(Math.PI / 2 - pitch, yaw, 0);
+    dummy.updateMatrix();
+    return [fry, dummy.matrix.clone().multiply(new Matrix4().makeRotationY(random() < 0.5 ? 0 : Math.PI))];
+  });
 }
 
 export function plateGeometry() {
@@ -232,6 +274,19 @@ export function plateGeometry() {
     part(paint(new LatheGeometry(profile, 56), '#ffffff')),
     part(paint(place(new TorusGeometry(0.94, 0.035, 10, 64), [0, 0.1, 0], [Math.PI / 2, 0, 0]), '#1a1e5a')),
   ]);
+}
+
+/** A soft round smudge, for the shadow under the bucket and for steam. */
+export function puffTexture(color) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 128;
+  const c = canvas.getContext('2d');
+  const shade = c.createRadialGradient(64, 64, 0, 64, 64, 64);
+  for (let i = 0; i <= 8; i += 1) shade.addColorStop(i / 8, `rgba(${color}, ${(1 - i / 8) ** 2})`);
+  c.fillStyle = shade;
+  c.fillRect(0, 0, 128, 128);
+  return new CanvasTexture(canvas);
 }
 
 /** The printed wrap: white fronts with the logo, red sides, butter ribbons — as on the restaurant's own bucket. */
