@@ -10,7 +10,7 @@ One sticky full-screen canvas, driven by scroll. The food stands in front of a s
 2. **Butter:** the chicken bursts out of the bucket and circles it with the extras.
 3. **Deep red:** a drumstick dunks into an open clear cup of barbecue sauce, with the cheddar, chili, bread, bottles and cans around it.
 4. **Navy:** the visitor spins the bucket by dragging and shakes it.
-5. **Gingham:** chicken, fries and salad land on seven plates, and the drinks, bread and sauces straight on a red table, seen from above. «شو جاي على بالك؟» follows directly: a row of the turning table's plates, one dish per category, to swipe through and add to the cart. The idea comes from the owner's concept video (`docs/videos/concept.mp4`).
+5. **Gingham:** chicken, fries and salad land on seven plates, and the drinks, bread and sauces straight on a red table, seen from above. «شو جاي على بالك؟» follows directly: a row of the turning table's plates, one dish per category, to swipe through and add to the cart. The idea comes from the owner's concept video.
 
 «اطلب الآن» is always on screen and jumps straight to the menu.
 
