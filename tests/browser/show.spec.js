@@ -32,38 +32,44 @@ test('the opening plays scene by scene, the bucket shakes, and it hands over to 
   await expect(stage).toHaveAttribute('data-scene', '1', { timeout: 10000 });
   await expect(page.getByRole('heading', { name: 'شو جاي على بالك؟' })).toBeVisible();
   await expect(page.locator('.table-hero')).toHaveCount(0);
-  await page.getByRole('link', { name: 'شوف كل قسم بروست' }).click();
+  await page.getByRole('link', { name: 'تصفّح قسم بروست' }).click();
   await expect(page).toHaveURL(/#category-broast$/);
   expect(errors).toEqual([]);
 });
 
-test('the meal picker turns with arrows, keys, dragging and taps, and adds the meal in front', async ({ page }) => {
+test('the meal picker turns with arrows, keys, and dragging, and a tap on a plate goes to its category', async ({ page }) => {
   await allowShow(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   const name = page.locator('.picker h3');
-  await expect(name).toHaveText('بروست ٨ قطع');
+  await expect(name).toHaveText('بروست');
   await expect(page.locator('.picker-meal .plate img')).toHaveCount(6);
-  const neighbour = page.locator('.picker-caption', { hasText: 'وجبة كريسبي' });
+  const neighbour = page.locator('.picker-caption', { hasText: 'كريسبي' });
   await expect(neighbour).toHaveCSS('opacity', '1');
   await neighbour.scrollIntoViewIfNeeded();
   await expect(neighbour).toBeInViewport({ ratio: 1 });
-  await page.getByRole('button', { name: 'الوجبة التالية' }).click();
-  await expect(name).toHaveText('وجبة كريسبي');
+  await page.getByRole('button', { name: 'القسم التالي' }).click();
+  await expect(name).toHaveText('كريسبي');
   await page.keyboard.press('ArrowLeft');
-  await expect(name).toHaveText('جنحان حار');
+  await expect(name).toHaveText('جنحان');
   await page.keyboard.press('ArrowRight');
-  await expect(name).toHaveText('وجبة كريسبي');
+  await expect(name).toHaveText('كريسبي');
   const row = page.locator('.picker-row');
   await row.scrollIntoViewIfNeeded();
   const box = await row.boundingBox();
   const y = box.y + box.height / 2;
   await page.mouse.move(195, y); await page.mouse.down(); await page.mouse.move(100, y, { steps: 6 }); await page.mouse.up();
-  await expect(name).toHaveText('بروست ٨ قطع');
-  await page.locator('.picker .add-button').click();
-  await expect(page.locator('.cart-summary-total strong')).toHaveText('60 ₪');
-  await expect(page.locator('.picker output')).toHaveText('1');
+  await expect(name).toHaveText('بروست');
+  await expect(page).not.toHaveURL(/#/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  await expect(page.locator('.picker-meta')).toContainText('تبدأ من 35 ₪');
+  await page.locator('.picker-meal.is-front').click();
+  await expect(page).toHaveURL(/#category-broast$/);
+  await expect(page.locator('#category-broast')).toBeInViewport();
+  await row.scrollIntoViewIfNeeded();
+  await page.locator('.picker-meal', { hasText: 'كريسبي' }).click();
+  await expect(page).toHaveURL(/#category-crispy$/);
+  await expect(name).toHaveText('كريسبي');
 });
 
 test('«اطلب الآن» jumps to the menu, and the opening does not return after visiting the cart', async ({ page }) => {
