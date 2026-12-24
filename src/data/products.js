@@ -29,10 +29,10 @@ export const products = [
 
   // إضافات
   { id: 'khbz', name: 'خبز', description: '', price: 1, image: '/images/menu/khbz.webp', categoryId: 'adafat', isAvailable: true, isFeatured: false },
-  { id: 'albh-sws-barbkyw', name: 'علبة صوص باربكيو', description: '2 أونصة', price: 1, image: '/images/menu/albh-sws-barbkyw.webp', categoryId: 'adafat', isAvailable: true, isFeatured: false },
+  { id: 'albh-sws-barbkyw', name: 'علبة صوص باربكيو', description: '2 أونصة', price: 1, image: '/images/menu/sauce-barbecue.webp', categoryId: 'adafat', isAvailable: true, isFeatured: false },
   { id: 'albh-sws-swyt-tshyly', name: 'علبة صوص سويت تشيلي', description: '2 أونصة', price: 1, image: '/images/menu/albh-sws-swyt-tshyly.webp', categoryId: 'adafat', isAvailable: true, isFeatured: false },
-  { id: 'albh-sws-tshyly-har', name: 'علبة صوص تشيلي حار', description: '2 أونصة', price: 1, image: '/images/menu/albh-sws-tshyly-har.webp', categoryId: 'adafat', isAvailable: true, isFeatured: false },
-  { id: 'albh-sws-jbnh-tshydr', name: 'علبة صوص جبنة تشيدر', description: '2 أونصة', price: 2, image: '/images/menu/albh-sws-jbnh-tshydr.webp', categoryId: 'adafat', isAvailable: true, isFeatured: false },
+  { id: 'albh-sws-tshyly-har', name: 'علبة صوص تشيلي حار', description: '2 أونصة', price: 1, image: '/images/menu/sauce-hot-chili.webp', categoryId: 'adafat', isAvailable: true, isFeatured: false },
+  { id: 'albh-sws-jbnh-tshydr', name: 'علبة صوص جبنة تشيدر', description: '2 أونصة', price: 2, image: '/images/menu/sauce-cheddar.webp', categoryId: 'adafat', isAvailable: true, isFeatured: false },
   { id: 'golden-fries', name: 'بطاطا ذهبية', description: 'بطاطا ساخنة ومقرمشة مع صوص الكاتشب.', price: 10, image: '/images/fries.webp', categoryId: 'adafat', isAvailable: true, isFeatured: false },
 
   // مشروبات
