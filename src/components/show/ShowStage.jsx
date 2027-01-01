@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import Header from '../layout/Header';
-import { glideTo } from '../../utils/motion';
+import { glideTo, onGlide } from '../../utils/motion';
 import logo from '../../assets/logo.png';
 import '../../styles/show.css';
 
@@ -45,6 +45,16 @@ export default function ShowStage({ onFail }) {
       show.current = null;
     };
   }, [onFail]);
+
+  // Buttons that lead past the opening do not play it: the picture stands still and slides away.
+  useEffect(() => onGlide((target) => {
+    if (typeof target === 'number' || track.current.contains(target)) return undefined;
+    const end = track.current.getBoundingClientRect().bottom - stage.current.offsetHeight;
+    if (end <= 0) return undefined;
+    show.current?.hold();
+    window.scrollBy({ top: end, behavior: 'instant' });
+    return () => show.current?.release();
+  }), []);
 
   function goToPicker(event) {
     event.preventDefault();

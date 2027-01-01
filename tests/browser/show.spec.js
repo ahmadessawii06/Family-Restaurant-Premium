@@ -80,7 +80,11 @@ test('buttons glide down the page instead of jumping, and the wheel takes over',
   await expect(page.locator('#meal-picker')).toBeAttached();
   await page.evaluate(() => {
     window.stops = new Set();
-    window.addEventListener('scroll', () => window.stops.add(Math.round(window.scrollY)));
+    window.scenes = new Set();
+    window.addEventListener('scroll', () => {
+      window.stops.add(Math.round(window.scrollY));
+      window.scenes.add(document.querySelector('.show-stage').dataset.scene);
+    });
   });
   const order = page.getByRole('link', { name: 'اطلب الآن' });
   const pickerTop = () => page.evaluate(() => Math.round(document.getElementById('meal-picker').getBoundingClientRect().top));
@@ -88,6 +92,8 @@ test('buttons glide down the page instead of jumping, and the wheel takes over',
   await expect.poll(pickerTop, { timeout: 15000 }).toBe(0);
   await expect(page.locator('#meal-picker')).toBeFocused();
   expect(await page.evaluate(() => window.stops.size)).toBeGreaterThan(10);
+  // The opening stands still meanwhile: none of its middle scenes play.
+  expect(await page.evaluate(() => ['1', '2', '3'].filter((scene) => window.scenes.has(scene)))).toEqual([]);
 
   await scrollShow(page, 0);
   await order.click();

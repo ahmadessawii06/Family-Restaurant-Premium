@@ -90,7 +90,7 @@ function choreograph() {
 
 /**
  * Runs the show on a canvas inside `stage`. `onScene` reports the scene whose words should be visible.
- * Returns the controls the page needs: shake() and dispose().
+ * Returns the controls the page needs: shake(), hold() and release() to freeze the show, and dispose().
  */
 export async function startShow({ canvas, stage, track: scroller, logo, photos, models, onScene, onLost }) {
   const small = Math.min(window.innerWidth, window.innerHeight) < 600;
@@ -393,6 +393,7 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
   let clock = 0;
   let shown = -1;
   let first = true;
+  let held = false;
 
   function readProgress() {
     const box = scroller.getBoundingClientRect();
@@ -401,7 +402,7 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
 
   function draw(delta) {
     clock += delta;
-    const target = readProgress();
+    const target = held ? progress : readProgress();
     progress = first ? target : mix(progress, target, 1 - Math.exp(-delta * 7));
     if (first) { first = false; if (target > 0.02) clock = INTRO; }
     const p = progress;
@@ -674,5 +675,11 @@ export async function startShow({ canvas, stage, track: scroller, logo, photos, 
     throw error;
   }
   update();
-  return { shake, dispose };
+  const hold = () => { held = true; };
+  function release() {
+    held = false;
+    // Out of sight, the show may simply be where the page is by now.
+    if (scroller.getBoundingClientRect().bottom <= 1) first = true;
+  }
+  return { shake, hold, release, dispose };
 }

@@ -6,6 +6,13 @@ let stopGlide = () => {};
 /** Ends a glide on its way, for example when the page changes. */
 export const cancelGlide = () => stopGlide();
 
+let shortcut = null;
+/** Lets a long scene be skipped: `skip(target)` may move the page closer first, and returns what to do when the glide ends. */
+export function onGlide(skip) {
+  shortcut = skip;
+  return () => { if (shortcut === skip) shortcut = null; };
+}
+
 /**
  * Scrolls gently to an element, or to a height on the page. Long ways take a little longer, and the
  * visitor's own scrolling always wins.
@@ -20,6 +27,7 @@ export function glideTo(target) {
   const go = (top) => window.scrollTo({ top, behavior: 'instant' });
   if (prefersReducedMotion()) { go(place()); return; }
 
+  const finish = shortcut?.(target);
   const from = window.scrollY;
   const duration = Math.min(1900, 650 + Math.abs(place() - from) * 0.18);
   const interruptions = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
@@ -29,6 +37,8 @@ export function glideTo(target) {
   const stop = () => {
     cancelAnimationFrame(frame);
     interruptions.forEach((type) => window.removeEventListener(type, stop));
+    stopGlide = () => {};
+    finish?.();
   };
   function step(now) {
     // A slow frame holds the glide back for a moment instead of making it jump ahead.
