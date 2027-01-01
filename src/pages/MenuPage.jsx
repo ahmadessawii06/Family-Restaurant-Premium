@@ -15,6 +15,7 @@ import MenuState from '../components/ui/MenuState';
 import useHandheld from '../hooks/useHandheld';
 import { useCart } from '../context/CartContext';
 import { formatCategoryCount, formatPrice } from '../utils/format';
+import { glideOnCategoryLinks, glideTo } from '../utils/motion';
 import { categoryPlates } from '../utils/picks';
 import { searchProducts } from '../utils/search';
 
@@ -66,13 +67,19 @@ export default function MenuPage() {
     };
   }, [categories]);
 
+  useEffect(() => {
+    document.addEventListener('click', glideOnCategoryLinks);
+    return () => document.removeEventListener('click', glideOnCategoryLinks);
+  }, []);
+
   // Leaving for the cart or checkout counts as having seen the opening.
   useEffect(() => finishShow, []);
 
   // A category chosen from search results only exists once the full menu is back.
   useEffect(() => {
     if (searching || !pendingCategory.current) return;
-    document.getElementById(`category-${pendingCategory.current}`)?.scrollIntoView();
+    const section = document.getElementById(`category-${pendingCategory.current}`);
+    if (section) glideTo(section);
     pendingCategory.current = '';
   }, [searching]);
 

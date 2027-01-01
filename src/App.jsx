@@ -19,6 +19,7 @@ import ProtectedAdminRoute from './components/admin/layout/ProtectedAdminRoute';
 import { AdminAuthProvider } from './context/AdminAuthContext';
 import Footer from './components/layout/Footer';
 import Toast from './components/ui/Toast';
+import { cancelGlide } from './utils/motion';
 import './styles/storefront.css';
 import './styles/checkout.css';
 import './styles/api.css';
@@ -41,7 +42,7 @@ function skipToContent(event) {
 
 export default function App() {
   const { pathname } = useLocation();
-  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [pathname]);
+  useEffect(() => { cancelGlide(); window.scrollTo({ top: 0, behavior: 'instant' }); }, [pathname]);
 
   const isAdminRoute = pathname.startsWith('/admin');
   useEffect(() => { document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isAdminRoute ? '#bd0c18' : '#a9cff5'); }, [isAdminRoute]);
