@@ -65,7 +65,7 @@
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="docs/images/cart.webp" alt="سلة المشتريات وفيها أربع أصناف ومجموعها" width="100%"></td>
+<td width="50%" valign="top"><img src="docs/images/cart.webp" alt="سلة المشتريات وفيها خمس أصناف ومجموعها" width="100%"></td>
 <td width="50%" valign="top"><img src="docs/images/checkout.webp" alt="صفحة إتمام الطلب كاملة مع تنبيه إن الطلب تجريبي" width="100%"></td>
 </tr>
 </table>
@@ -76,10 +76,10 @@
 
 ---
 
-## 🚀 التشغيل
+## 🚀 شغّله وعدّل عليه
 
 <details>
-<summary><b>كيف أشغّل الموقع على جهازي؟ (مش لازم تكون مبرمج)</b></summary>
+<summary><b>💻 كيف أشغّل الموقع على جهازي؟</b> خطوة خطوة، ومش لازم تكون مبرمج</summary>
 
 <br>
 
@@ -116,7 +116,10 @@ npm run dev:client
 
 </details>
 
-## ✏️ تعديل المنيو
+<details>
+<summary><b>✏️ كيف أعدّل المنيو؟</b> الأصناف والأسعار والعروض والصور</summary>
+
+<br>
 
 | شو بدك تعدّل | الملف |
 | --- | --- |
@@ -126,7 +129,14 @@ npm run dev:client
 | 🏪 فتح وإغلاق المطعم ورقم الهاتف | [`src/data/store.js`](src/data/store.js) |
 | 🖼️ صور الأصناف | [`public/images/menu`](public/images/menu) |
 
-## 🔌 التشغيل مع قاعدة البيانات
+</details>
+
+## 👨‍💻 للمبرمجين
+
+<details>
+<summary><b>🔌 التشغيل مع قاعدة البيانات</b> طلبات حقيقية ولوحة إدارة</summary>
+
+<br>
 
 مع الخادم وMongoDB بتصير الطلبات حقيقية، وبتشتغل لوحة الإدارة على <code dir="ltr">/admin</code>:
 
@@ -147,7 +157,12 @@ VITE_DATA_SOURCE=api
 
 📖 الخطوات الكاملة: [التشغيل والإعدادات](docs/development.md) · [النشر على Render](docs/render-authentication.md) · [رفع الصور](docs/image-uploads.md)
 
-## 🛠️ التقنيات المستخدمة
+</details>
+
+<details>
+<summary><b>🛠️ التقنيات المستخدمة</b> React وNode.js وMongoDB</summary>
+
+<br>
 
 | الجزء | التقنيات |
 | --- | --- |
@@ -157,7 +172,12 @@ VITE_DATA_SOURCE=api
 | 🔔 الإشعارات | Web Push وService Worker |
 | 🧪 الاختبارات | Node Test Runner، وPlaywright، وSupertest |
 
-## 📁 هيكلية المشروع
+</details>
+
+<details>
+<summary><b>📁 هيكلية المشروع</b> وين موجود كل إشي</summary>
+
+<br>
 
 <div dir="ltr">
 
@@ -180,7 +200,12 @@ Family-Restaurant-Premium/
 
 </div>
 
-## 🧪 الاختبارات
+</details>
+
+<details>
+<summary><b>🧪 الاختبارات</b> كيف تشغّلها</summary>
+
+<br>
 
 <div dir="ltr">
 
@@ -201,6 +226,8 @@ node --test --test-concurrency=2 tests/*.test.js server/tests/*.test.js
 ```
 
 </div>
+
+</details>
 
 ---
 
