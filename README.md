@@ -65,8 +65,8 @@
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="docs/images/cart.webp" alt="سلة المشتريات وفيها خمس أصناف ومجموعها" width="100%"></td>
-<td width="50%" valign="top"><img src="docs/images/checkout.webp" alt="صفحة إتمام الطلب كاملة مع تنبيه إن الطلب تجريبي" width="100%"></td>
+<td width="50%" valign="top"><img src="docs/images/cart-page.webp" alt="سلة المشتريات وفيها خمس أصناف ومجموعها" width="100%"></td>
+<td width="50%" valign="top"><img src="docs/images/checkout-page.webp" alt="صفحة إتمام الطلب كاملة مع تنبيه إن الطلب تجريبي" width="100%"></td>
 </tr>
 </table>
 
