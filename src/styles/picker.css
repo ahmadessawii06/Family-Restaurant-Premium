@@ -1,5 +1,6 @@
 /* «شو جاي على بالك؟», the row of meals under the opening. The cloth above ends in a scalloped hem. */
 .picker { --meal: clamp(150px, min(47vw, 34svh), 390px); --side: .7; --apart: 1.14; --hem: 34px; position: relative; padding: calc(var(--hem) + clamp(22px, 5svh, 56px)) 0 clamp(34px, 6svh, 64px); overflow: clip; text-align: center; background: #fff5e0; }
+.app-shell .picker:focus { outline: none; box-shadow: none; }
 /* Without the 3D opening, the same cloth holds only the header. */
 .picker-top { --check: clamp(52px, 7vw, 104px); }
 .picker::before {

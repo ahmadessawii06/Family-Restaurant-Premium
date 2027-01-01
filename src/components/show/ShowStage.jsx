@@ -45,11 +45,12 @@ export default function ShowStage({ onFail }) {
     };
   }, [onFail]);
 
-  function goToMenu(event) {
+  function goToPicker(event) {
     event.preventDefault();
-    const menu = document.getElementById('main-content');
-    menu.scrollIntoView({ behavior: 'instant' });
-    menu.focus({ preventScroll: true });
+    // The picker waits for the menu to load; until then the menu itself is the next best place.
+    const target = document.getElementById('meal-picker') || document.getElementById('main-content');
+    target.scrollIntoView({ behavior: 'instant' });
+    target.focus({ preventScroll: true });
   }
   function scrollOn() {
     window.scrollBy({ top: window.innerHeight * 1.5, behavior: 'smooth' });
@@ -78,7 +79,7 @@ export default function ShowStage({ onFail }) {
         <div className={words(4)}>
           <h2>السفرة جاهزة</h2>
         </div>
-        <a className="show-order" href="#main-content" onClick={goToMenu}>اطلب الآن</a>
+        <a className="show-order" href="#meal-picker" onClick={goToPicker}>اطلب الآن</a>
         <button type="button" className={`show-hint${ready && scene === 0 ? ' is-on' : ''}`} tabIndex={ready && scene === 0 ? undefined : -1} onClick={scrollOn}>اعمل سكرول لتحت<ChevronDown size={26} strokeWidth={3} aria-hidden="true" /></button>
       </div>
     </section>

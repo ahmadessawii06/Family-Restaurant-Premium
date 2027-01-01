@@ -70,7 +70,7 @@ export default function MealPicker({ onSelect }) {
   }
 
   return (
-    <section className="picker" aria-labelledby="picker-title">
+    <section id="meal-picker" tabIndex={-1} className="picker" aria-labelledby="picker-title">
       <h2 id="picker-title">شو جاي على بالك؟</h2>
       <div className="picker-stage" role="group" aria-label="تنقّل بين الأقسام بسهمي لوحة المفاتيح" onKeyDown={onKeyDown}>
         <button className="picker-arrow picker-arrow--back" type="button" aria-label="القسم السابق" onClick={() => move(-1)}><ChevronRight size={28} strokeWidth={2.6} aria-hidden="true" /></button>
