@@ -233,7 +233,7 @@ node --test --test-concurrency=2 tests/*.test.js server/tests/*.test.js
 
 ## 👥 المشروع والمطوّرين
 
-![من عيلتنا لعيلتكم: سطل المطعم والأكل طاير حواليه، وجنبه اسم المطوّر أحمد عيساوي وصاحب المشروع الأصلي jawadshahen28](docs/images/family.webp)
+![من عيلتنا لعيلتكم: سطل المطعم وحواليه المشروبات والخبز والصوصات، وجنبه اسم المطوّر أحمد عيساوي وصاحب المشروع الأصلي jawadshahen28](docs/images/family-banner.webp)
 
 عجبك المشروع؟ حط ⭐ [للريبو](https://github.com/ahmadessawii06/Family-Restaurant-Premium)، أو [احكيلنا عن مشكلة أو فكرة](https://github.com/ahmadessawii06/Family-Restaurant-Premium/issues).
 
