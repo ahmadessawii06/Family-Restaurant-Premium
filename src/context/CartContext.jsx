@@ -43,6 +43,14 @@ export function CartProvider({ children }) {
     if (notify) announce(`أضفنا ${product.name} لسلّتك. صحتين!`);
   }
 
+  /** A built meal goes in as a whole: [{ productId, quantity }], the meal itself first. */
+  function addItems(entries) {
+    const orderable = entries.filter((entry) => products.some((product) => product.id === entry.productId && product.isAvailable));
+    if (!orderable.length) return;
+    for (const { productId, quantity } of orderable) dispatch({ type: 'change', productId, delta: quantity });
+    announce(`أضفنا ${products.find((product) => product.id === orderable[0].productId).name} لسلّتك. صحتين!`);
+  }
+
   return (
     <CartContext.Provider value={{
       items, count, total, toast, activeOffers, cartEntries: cart,
@@ -50,6 +58,7 @@ export function CartProvider({ children }) {
       // Saved immediately: the effect above runs after paint, which is after checkout has already navigated away.
       clearCart: () => { saveCart([]); dispatch({ type: 'clear' }); },
       addItem: (id) => changeQuantity(id, 1, true),
+      addItems,
       changeQuantity,
       removeItem: (productId) => dispatch({ type: 'remove', productId }),
       getQuantity: (id) => cart.find((item) => item.productId === id)?.quantity || 0,
