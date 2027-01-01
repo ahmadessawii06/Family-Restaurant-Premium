@@ -13,9 +13,13 @@ export default function useDishRoute() {
   function openDish(id) {
     navigate({ pathname: location.pathname, search: searchWith(id), hash: location.hash }, { state: { fromMenu: true } });
   }
+  /** Another dish in the same sheet: Back still closes it, rather than stepping through every dish seen. */
+  function swapDish(id) {
+    navigate({ pathname: location.pathname, search: searchWith(id), hash: location.hash }, { replace: true, state: location.state });
+  }
   function closeDish() {
     if (location.state?.fromMenu) navigate(-1);
     else navigate({ pathname: location.pathname, search: searchWith(null), hash: location.hash }, { replace: true });
   }
-  return { dishId: new URLSearchParams(location.search).get('dish'), openDish, closeDish };
+  return { dishId: new URLSearchParams(location.search).get('dish'), openDish, swapDish, closeDish };
 }
