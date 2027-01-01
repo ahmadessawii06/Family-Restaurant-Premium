@@ -176,7 +176,28 @@ html:has(dialog[open]) { overflow: hidden; }
 .product-grid--featured .product-card:nth-child(2):last-child { grid-area: span 2 / span 2; }
 .product-grid--featured .product-card:nth-child(2):nth-last-child(2), .product-grid--featured .product-card:nth-child(3):last-child, .product-grid--featured .product-card:nth-child(4):last-child { grid-column: span 2; }
 
+@media (min-width: 1101px) {
+  .product-grid--featured .product-foot { align-self: center; }
+  .product-grid--featured .product-card:first-child { --s: clamp(300px, 24vw, 460px); gap: 20px; padding: 32px; }
+  .product-grid--featured .product-card:first-child h3 { font-size: clamp(2.75rem, 3.9vw, 4.5rem); line-height: 1.3; }
+  .product-grid--featured .product-card:first-child .product-body > p { max-width: 24em; margin: 6px auto 20px; font-size: clamp(1.1875rem, 1.3vw, 1.5rem); text-wrap: balance; }
+  .product-grid--featured .product-card:first-child .product-foot { --pill: #fff; width: fit-content; margin-inline: auto; gap: 24px; padding: 8px; padding-inline-start: 30px; }
+  .product-grid--featured .product-card:first-child .product-price { font-size: 2.5rem; }
+  .product-grid--featured .product-card:first-child .product-actions { width: 184px; }
+  .product-grid--featured .product-card:first-child :is(.add-button, .quantity-selector) { height: 60px; font-size: 1.25rem; }
+  /* Dishes two columns wide lie on their side, so the plate and the words fill the card. */
+  .product-grid--featured .product-card:is(:nth-child(2):nth-last-child(2), :nth-child(3):last-child, :nth-child(4):last-child) { --s: clamp(200px, 16.5vw, 310px); flex-direction: row; gap: clamp(20px, 2vw, 38px); padding: 28px; text-align: start; }
+  .product-card:is(:nth-child(2):nth-last-child(2), :nth-child(3):last-child, :nth-child(4):last-child) .product-foot { align-self: flex-start; }
+  .product-grid--featured .product-card:is(:nth-child(2):nth-last-child(2), :nth-child(3):last-child, :nth-child(4):last-child) h3 { font-size: clamp(1.625rem, 2.1vw, 2.5rem); }
+  .product-grid--featured .product-card:is(:nth-child(2):nth-last-child(2), :nth-child(3):last-child, :nth-child(4):last-child) .product-body > p { font-size: clamp(1.0625rem, 1.2vw, 1.375rem); }
+}
 
+@media (min-width: 861px) and (max-width: 1100px) {
+  .product-grid--featured .product-card:is(:nth-child(2):nth-last-child(2), :nth-child(3):last-child) { grid-column: auto; }
+  .product-grid--featured .product-foot, .product-grid--featured .product-card:first-child .product-foot { align-self: center; width: fit-content; margin-inline: auto; }
+  .product-grid--featured .product-card:first-child .product-foot { --pill: #fff; gap: 16px; }
+  .product-grid--featured .product-card:first-child h3 { font-size: 2.5rem; }
+}
 
 /* Category bands: each course gets its own cloth colour. */
 .menu-category { --band: var(--sky); --band-ink: var(--navy); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 20px clamp(20px, 3vw, 48px); align-items: start; padding: clamp(36px, 5vw, 76px) var(--gutter); scroll-margin-top: 72px; background: var(--band); color: var(--band-ink); }
@@ -239,6 +260,11 @@ html:has(dialog[open]) { overflow: hidden; }
   .menu-category:not(.is-small) .product-card:first-child:nth-last-child(odd) .product-body { flex: 0 1 auto; }
   .menu-category:not(.is-small) .product-card:first-child:nth-last-child(odd) h3 { font-size: clamp(1.9rem, 2.9vw, 2.625rem); }
   .menu-category:not(.is-small) .product-card:first-child:nth-last-child(odd) .product-body > p { font-size: clamp(1.125rem, 1.5vw, 1.375rem); }
+}
+@media (min-width: 1101px) and (max-width: 1399px) {
+  .product-grid--featured .product-card:not(:first-child) .product-foot { gap: 8px; padding-inline-start: 14px; }
+  .product-grid--featured .product-card:not(:first-child) .product-price { font-size: 1.5rem; }
+  .product-grid--featured .product-card:not(:first-child) .product-actions { width: 112px; }
 }
 @media (min-width: 861px) and (max-width: 1199px) {
   .menu-category:not(.is-small) .product-card:not(:first-child:nth-last-child(odd)) { --s: clamp(116px, 14vw, 160px); gap: 16px; padding: 18px; }
