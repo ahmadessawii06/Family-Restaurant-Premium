@@ -176,6 +176,8 @@ html:has(dialog[open]) { overflow: hidden; }
 .product-grid--featured .product-card:nth-child(2):last-child { grid-area: span 2 / span 2; }
 .product-grid--featured .product-card:nth-child(2):nth-last-child(2), .product-grid--featured .product-card:nth-child(3):last-child, .product-grid--featured .product-card:nth-child(4):last-child { grid-column: span 2; }
 
+
+
 /* Category bands: each course gets its own cloth colour. */
 .menu-category { --band: var(--sky); --band-ink: var(--navy); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 20px clamp(20px, 3vw, 48px); align-items: start; padding: clamp(36px, 5vw, 76px) var(--gutter); scroll-margin-top: 72px; background: var(--band); color: var(--band-ink); }
 .menu-category:nth-of-type(5n + 2) { --band: var(--sky); }
@@ -186,6 +188,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .menu-category:nth-of-type(5n + 5) .product-card { background: var(--sky-pale); }
 .category-heading { position: sticky; top: 96px; }
 .category-heading h2 { font-size: clamp(2.25rem, 4.4vw, 5rem); font-weight: 1000; line-height: 1.5; overflow-wrap: anywhere; }
+.category-from { display: none; }
 .category-heading p, .category-empty { font-size: 1.125rem; font-weight: 600; }
 .menu-category .product-card { --s: clamp(124px, 15vw, 190px); }
 .menu-category .product-grid { grid-template-columns: minmax(0, 1fr); }
@@ -194,6 +197,78 @@ html:has(dialog[open]) { overflow: hidden; }
 
 @supports (animation-timeline: view()) {
   .menu-category .product-open { animation: roll-in linear both; animation-timeline: view(); animation-range: entry 0% entry 95%; }
+}
+
+/* Computers: bigger plates and words, several dishes in a row, and the price in one pill with its button. */
+@media (min-width: 861px) {
+  .section-heading p { font-size: 1.25rem; }
+  .product-card { --s: clamp(170px, 15vw, 216px); gap: 24px; padding: 22px; border-radius: 36px; }
+  .product-body { justify-content: center; }
+  .product-body h3 { font-size: clamp(1.5rem, 1.75vw, 1.95rem); line-height: 1.4; text-wrap: balance; }
+  .product-body > p { margin: 4px 0 16px; font-size: clamp(1.0625rem, 1.05vw, 1.1875rem); text-wrap: pretty; }
+  .product-foot { --pill: var(--sky-pale); flex-wrap: nowrap; align-self: flex-start; gap: 16px; margin-top: 0; padding: 6px; padding-inline-start: 22px; border-radius: 999px; background: var(--pill); }
+  .product-price { font-size: 1.75rem; }
+  .product-actions { width: 136px; }
+  .add-button { font-size: 1.0625rem; }
+
+  .menu-category { display: block; }
+  .category-heading { position: static; display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
+  .category-heading h2 { line-height: 1.35; }
+  .category-heading p { display: inline-flex; flex: none; border-radius: 999px; background: #fff; color: var(--navy); font-weight: 800; line-height: 1.5; }
+  .category-heading p span { padding: 9px 20px; }
+  .category-heading p .category-from { display: block; border-radius: 999px; background: var(--navy); color: #fff; }
+  .menu-category:nth-of-type(5n + 5) .category-heading p { background: var(--sky-pale); }
+  .menu-category:nth-of-type(5n + 6) .category-heading p .category-from { background: var(--butter); color: var(--navy); }
+  .menu-category:nth-of-type(5n + 5) .product-foot { --pill: #fff; }
+
+  /* No row is left half empty: what does not fill one goes first, and larger. */
+  .menu-category .product-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; }
+  .menu-category .product-card { --s: clamp(170px, 15vw, 216px); grid-column: span 3; }
+
+  .menu-category.is-small .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .menu-category.is-small .product-card, .menu-category.is-small .product-card:first-child { --s: clamp(150px, 13vw, 190px); grid-column: auto; flex-direction: column; justify-content: flex-start; gap: 12px; padding: 22px 14px 14px; text-align: center; }
+  .is-small .product-body { width: 100%; justify-content: flex-start; }
+  .is-small .product-body h3 { font-size: 1.375rem; }
+  .is-small .product-body > p { margin: 0 0 12px; font-size: 1.0625rem; }
+  .is-small .product-foot { align-self: stretch; justify-content: space-between; margin-top: auto; padding-inline-start: 18px; }
+  .is-small .product-price { font-size: 1.5rem; }
+  .is-small .product-actions { width: 124px; }
+}
+@media (min-width: 861px) and (max-width: 1699px) {
+  .menu-category:not(.is-small) .product-card:first-child:nth-last-child(odd) { --s: clamp(200px, 19vw, 280px); grid-column: 1 / -1; justify-content: center; gap: clamp(28px, 4vw, 60px); }
+  .menu-category:not(.is-small) .product-card:first-child:nth-last-child(odd) .product-body { flex: 0 1 auto; }
+  .menu-category:not(.is-small) .product-card:first-child:nth-last-child(odd) h3 { font-size: clamp(1.9rem, 2.9vw, 2.625rem); }
+  .menu-category:not(.is-small) .product-card:first-child:nth-last-child(odd) .product-body > p { font-size: clamp(1.125rem, 1.5vw, 1.375rem); }
+}
+@media (min-width: 861px) and (max-width: 1199px) {
+  .menu-category:not(.is-small) .product-card:not(:first-child:nth-last-child(odd)) { --s: clamp(116px, 14vw, 160px); gap: 16px; padding: 18px; }
+  .menu-category:not(.is-small) .product-foot { gap: 10px; padding-inline-start: 16px; }
+  .menu-category:not(.is-small) .product-price { font-size: 1.5rem; }
+  .menu-category:not(.is-small) .product-actions { width: 116px; }
+  .menu-category.is-small .product-foot { gap: 6px; padding-inline-start: 14px; }
+  .menu-category.is-small .product-actions { width: 112px; }
+}
+@media (min-width: 1700px) {
+  .menu-category .product-card:nth-child(n) { --s: clamp(170px, 10.6vw, 208px); grid-column: span 2; justify-content: flex-start; gap: 24px; }
+  .menu-category .product-card:first-child:nth-last-child(3n + 2), .menu-category .product-card:first-child:nth-last-child(3n + 2) + .product-card { --s: 264px; grid-column: span 3; gap: 32px; }
+  .menu-category .product-card:first-child:nth-last-child(3n + 1) { --s: 300px; grid-column: 1 / -1; justify-content: center; gap: 60px; }
+  .menu-category .product-card:first-child:nth-last-child(3n + 1) .product-body { flex: 0 1 auto; }
+  .menu-category .product-card:first-child:nth-last-child(3n + 1) h3 { font-size: 3rem; }
+  .menu-category .product-card:first-child:nth-last-child(3n + 1) .product-body > p { font-size: 1.5rem; }
+  .menu-category .product-card:first-child:nth-last-child(3n + 2) h3, .menu-category .product-card:first-child:nth-last-child(3n + 2) + .product-card h3 { font-size: 2.375rem; }
+  .menu-category .product-card:first-child:nth-last-child(3n + 2) .product-body > p, .menu-category .product-card:first-child:nth-last-child(3n + 2) + .product-card .product-body > p { font-size: 1.3125rem; }
+  .menu-category:not(.is-small) .product-actions { width: clamp(122px, 7.1vw, 136px); }
+  .menu-category.is-small .product-grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .menu-category.is-small .product-card:nth-child(n) { --s: 190px; grid-column: auto; justify-content: flex-start; gap: 12px; }
+}
+@media (min-width: 861px) {
+  /* A single dish stands beside its category's name, as the large plate of the page. */
+  .menu-category:has(.product-card:only-child) { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: center; gap: 40px; }
+  .menu-category:has(.product-card:only-child) .category-heading { flex-direction: column; align-items: flex-start; margin: 0; }
+  .menu-category:not(.is-small) .product-card:only-child:nth-child(n):nth-last-child(n) { --s: clamp(170px, 20vw, 360px); grid-column: 1 / -1; justify-content: flex-start; gap: clamp(22px, 3vw, 56px); padding: clamp(22px, 2.2vw, 32px); }
+  .menu-category:not(.is-small) .product-card:only-child:nth-child(n) .product-body { flex: 1; }
+  .menu-category:not(.is-small) .product-card:only-child:nth-child(n):nth-last-child(n) h3 { font-size: clamp(2rem, 3vw, 3.5rem); }
+  .menu-category:not(.is-small) .product-card:only-child:nth-child(n):nth-last-child(n) .product-body > p { font-size: clamp(1.1875rem, 1.4vw, 1.625rem); }
 }
 
 /* Cart bar: the last few plates you picked, the total, and the way on. */
