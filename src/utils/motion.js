@@ -2,6 +2,11 @@ export function prefersReducedMotion() {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+/** A light tap on phones that can feel it. */
+export function buzz(duration) {
+  if (!prefersReducedMotion()) navigator.vibrate?.(duration);
+}
+
 export function scrollToTop() {
   window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
 }
