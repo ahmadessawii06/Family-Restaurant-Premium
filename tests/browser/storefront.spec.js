@@ -98,8 +98,11 @@ test('dish details open, order, and close with Back, Escape and the close button
   await open.click();
   await expect(dialog).toBeVisible();
   await expect(page).toHaveURL(/\?dish=hot-wings$/);
-  await dialog.getByRole('button', { name: 'إضافة جنحان حار للسلة', exact: true }).click();
-  await expect(dialog.getByLabel('عدد جنحان حار', { exact: true })).toHaveText('1');
+  await dialog.getByRole('button', { name: /^اسحب للسلة/ }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page).toHaveURL('/');
+  await open.click();
+  await expect(dialog).toBeVisible();
   await page.goBack();
   await expect(dialog).toHaveCount(0);
   await expect(page.locator('.cart-summary-total strong')).toHaveText('28 ₪');
