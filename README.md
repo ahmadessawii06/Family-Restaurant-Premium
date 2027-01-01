@@ -61,13 +61,14 @@
 
 ![نافذة تفاصيل بروست 8 قطع](docs/images/dish.webp)
 
-### السلة
+### السلة وإتمام الطلب
 
-![سلة المشتريات وفيها أربع أصناف](docs/images/cart.webp)
-
-### إتمام الطلب
-
-![صفحة إتمام الطلب مع تنبيه إن الطلب تجريبي](docs/images/checkout.webp)
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/images/cart.webp" alt="سلة المشتريات وفيها أربع أصناف ومجموعها" width="100%"></td>
+<td width="50%" valign="top"><img src="docs/images/checkout.webp" alt="صفحة إتمام الطلب كاملة مع تنبيه إن الطلب تجريبي" width="100%"></td>
+</tr>
+</table>
 
 ### على الموبايل
 
