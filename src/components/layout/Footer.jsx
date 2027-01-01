@@ -4,8 +4,8 @@ import { scrollToTop } from '../../utils/motion';
 import Plate from '../ui/Plate';
 
 const credits = [
-  { label: 'المشروع الأصلي', name: 'jawadshahen28/family-restaurant-menu', href: 'https://github.com/jawadshahen28/family-restaurant-menu' },
-  { label: 'تعديل وتطوير أحمد عيساوي', name: '@ahmadessawii06', href: 'https://github.com/ahmadessawii06', author: true },
+  { label: 'المشروع الأصلي', name: '@jawadshahen28', href: 'https://github.com/jawadshahen28/family-restaurant-menu' },
+  { label: 'تعديل وتطوير', name: '@ahmadessawii06', href: 'https://github.com/ahmadessawii06', author: true },
 ];
 
 function GitHubMark() {
@@ -15,18 +15,21 @@ function GitHubMark() {
 export default function Footer() {
   const { store } = useMenu();
   return <footer className="site-footer">
-    <p className="footer-line">من عيلتنا… لعيلتكم</p>
-    <div className="footer-row">
-      <strong>{store?.restaurantName || 'مطعم ومطبخ العائلة'}</strong>
-      {store?.phone && <a href={`tel:${store.phone}`}><Phone size={18} aria-hidden="true" /><bdi>{store.phone}</bdi></a>}
-      <button className="back-to-top" type="button" onClick={scrollToTop}><ArrowUp size={18} aria-hidden="true" />العودة إلى أعلى الصفحة</button>
+    <div className="footer-main">
+      <div className="footer-words">
+        <p className="footer-line"><span>من عيلتنا…</span>{' '}<span>لعيلتكم</span></p>
+        <strong className="footer-name">{store?.restaurantName || 'مطعم ومطبخ العائلة'}</strong>
+        {store?.phone && <a className="footer-phone" href={`tel:${store.phone}`}><Phone size={20} aria-hidden="true" /><bdi>{store.phone}</bdi></a>}
+      </div>
+      <img className="footer-bucket" src={`${import.meta.env.BASE_URL}images/footer-bucket.webp`} alt="" width="1200" height="1092" loading="lazy" decoding="async" />
     </div>
-    <div className="footer-credits">
+    <div className="footer-end">
       {credits.map(({ label, name, href, author }) => <a key={href} className={author ? 'credit credit--author' : 'credit'} href={href} target="_blank" rel="noreferrer">
         <Plate><GitHubMark /></Plate>
         <span><small>{label}</small><strong><bdi dir="ltr">{name}</bdi></strong></span>
       </a>)}
+      <a className="footer-models" href={`${import.meta.env.BASE_URL}models/show/CREDITS.txt`} target="_blank" rel="noreferrer">مصادر مجسّمات الأكل 3D</a>
+      <button className="back-to-top" type="button" onClick={scrollToTop}><ArrowUp size={18} aria-hidden="true" />العودة إلى أعلى الصفحة</button>
     </div>
-    <a className="footer-models" href={`${import.meta.env.BASE_URL}models/show/CREDITS.txt`} target="_blank" rel="noreferrer">مصادر مجسّمات الأكل 3D</a>
   </footer>;
 }
