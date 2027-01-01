@@ -134,7 +134,7 @@ npm run dev:client
 ## 👨‍💻 للمبرمجين
 
 <details>
-<summary><b>🔌 التشغيل مع قاعدة البيانات</b> طلبات حقيقية ولوحة إدارة</summary>
+<summary><b>🔌 التشغيل مع قاعدة البيانات:</b> طلبات حقيقية ولوحة إدارة</summary>
 
 <br>
 
@@ -160,7 +160,7 @@ VITE_DATA_SOURCE=api
 </details>
 
 <details>
-<summary><b>🛠️ التقنيات المستخدمة</b> React وNode.js وMongoDB</summary>
+<summary><b>🛠️ التقنيات المستخدمة:</b> React وNode.js وMongoDB</summary>
 
 <br>
 
@@ -175,7 +175,7 @@ VITE_DATA_SOURCE=api
 </details>
 
 <details>
-<summary><b>📁 هيكلية المشروع</b> وين موجود كل إشي</summary>
+<summary><b>📁 هيكلية المشروع:</b> وين موجود كل إشي</summary>
 
 <br>
 
@@ -203,7 +203,7 @@ Family-Restaurant-Premium/
 </details>
 
 <details>
-<summary><b>🧪 الاختبارات</b> كيف تشغّلها</summary>
+<summary><b>🧪 الاختبارات:</b> كيف تشغّلها</summary>
 
 <br>
 
