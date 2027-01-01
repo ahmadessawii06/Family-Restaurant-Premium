@@ -73,16 +73,33 @@ test('the meal picker turns with arrows, keys, and dragging, and a tap on a plat
   await expect(name).toHaveText('كريسبي');
 });
 
-test('«اطلب الآن» jumps to the menu, and the opening does not return after visiting the cart', async ({ page }) => {
+test('on a computer the dishes under the picker can be ordered on the spot', async ({ page }) => {
+  await allowShow(page);
+  await page.goto('/');
+  const dishes = page.locator('.picker-dish');
+  await expect(dishes.first()).toBeVisible();
+  const before = await dishes.first().locator('strong').textContent();
+  await page.getByRole('button', { name: 'القسم التالي' }).click();
+  await expect(dishes.first().locator('strong')).not.toHaveText(before);
+  await dishes.first().locator('.add-button').click();
+  await expect(dishes.first().locator('output')).toHaveText('1');
+  await expect(page.locator('.cart-summary')).toBeVisible();
+  await dishes.first().locator('.picker-open').click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+});
+
+test('«اطلب الآن» jumps to the meal picker, and the opening does not return after visiting the cart', async ({ page }) => {
   await allowShow(page);
   await page.goto('/');
   await page.getByRole('link', { name: 'اطلب الآن' }).click();
-  await expect(page.locator('#main-content')).toBeFocused();
-  await expect(page.getByRole('searchbox', { name: 'ابحث في المنيو' })).toBeInViewport();
+  await expect(page.locator('.picker')).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'شو جاي على بالك؟' })).toBeInViewport();
+  await expect(page.locator('.picker-dish').first()).toBeInViewport({ ratio: 1 });
   await page.locator('.featured-section [data-product-id="broast-8"] .add-button').click();
   await page.locator('.cart-summary-action').click();
   await page.getByRole('link', { name: 'العودة للقائمة' }).click();
-  await expect(page.locator('.table-name')).toBeVisible();
+  await expect(page.locator('.picker h3')).toBeVisible();
+  await expect(page.locator('.table-hero')).toHaveCount(0);
   await expect(page.locator('.show')).toHaveCount(0);
 });
 
@@ -119,14 +136,14 @@ test.describe('on a touch screen', () => {
 
 test('shared category and dish links, and reduced motion, skip the opening', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.table-name')).toBeVisible();
-  await expect(page.locator('.show')).toHaveCount(0);
+  await expect(page.locator('.picker h3')).toBeVisible();
+  await expect(page.locator('.show, .table-hero')).toHaveCount(0);
   await allowShow(page);
   for (const url of ['/?dish=hot-wings', '/#category-wings']) {
     await page.goto('about:blank');
     await page.goto(url);
-    await expect(page.locator('.table-name')).toBeAttached();
-    await expect(page.locator('.show')).toHaveCount(0);
+    await expect(page.locator('.picker h3')).toBeAttached();
+    await expect(page.locator('.show, .table-hero')).toHaveCount(0);
   }
 });
 
@@ -134,11 +151,12 @@ test.describe('without the service worker', () => {
   // The worker would fetch the blocked file itself, out of the test's reach.
   test.use({ serviceWorkers: 'block' });
   for (const [what, file] of [['3D code', /\/scene(-[\w-]+)?\.js$/], ['scanned food', /\/pieces\.bin$/]]) {
-    test(`if the ${what} cannot load, the turning table takes over`, async ({ page }) => {
+    test(`if the ${what} cannot load, the meal picker opens the page`, async ({ page }) => {
       await allowShow(page);
       await page.route((url) => file.test(url.pathname), (route) => route.abort());
       await page.goto('/');
-      await expect(page.locator('.show')).toHaveCount(0);
+      await expect(page.locator('.show, .table-hero')).toHaveCount(0);
+      await expect(page.locator('.picker h3')).toBeVisible();
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('صحتين وعافية');
     });
   }
