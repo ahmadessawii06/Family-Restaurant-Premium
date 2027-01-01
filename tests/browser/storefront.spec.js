@@ -49,7 +49,7 @@ test('the footer credits link to the original project and to the developer', asy
   await page.goto('/');
   const footer = page.getByRole('contentinfo');
   await expect(footer.getByRole('link', { name: /المشروع الأصلي/ })).toHaveAttribute('href', 'https://github.com/jawadshahen28/family-restaurant-menu');
-  await expect(footer.getByRole('link', { name: /أحمد عيساوي/ })).toHaveAttribute('href', 'https://github.com/ahmadessawii06');
+  await expect(footer.getByRole('link', { name: /تعديل وتطوير/ })).toHaveAttribute('href', 'https://github.com/ahmadessawii06');
 });
 
 test('the headline and category names are never clipped or split, and the skip link stays hidden', async ({ page }) => {

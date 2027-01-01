@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import Header from '../layout/Header';
+import { glideTo } from '../../utils/motion';
 import logo from '../../assets/logo.png';
 import '../../styles/show.css';
 
@@ -49,11 +50,11 @@ export default function ShowStage({ onFail }) {
     event.preventDefault();
     // The picker waits for the menu to load; until then the menu itself is the next best place.
     const target = document.getElementById('meal-picker') || document.getElementById('main-content');
-    target.scrollIntoView({ behavior: 'instant' });
+    glideTo(target);
     target.focus({ preventScroll: true });
   }
   function scrollOn() {
-    window.scrollBy({ top: window.innerHeight * 1.5, behavior: 'smooth' });
+    glideTo(window.scrollY + window.innerHeight * 1.5);
   }
   const words = (index) => `show-words show-words--${index}${scene === index ? ' is-on' : ''}`;
 
