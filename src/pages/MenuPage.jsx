@@ -12,6 +12,7 @@ import CartButton from '../components/cart/CartButton';
 import Plate from '../components/ui/Plate';
 import { useMenu } from '../context/MenuContext';
 import MenuState from '../components/ui/MenuState';
+import useHandheld from '../hooks/useHandheld';
 import { useCart } from '../context/CartContext';
 import { formatCategoryCount, formatPrice } from '../utils/format';
 import { categoryPlates } from '../utils/picks';
@@ -26,6 +27,7 @@ export default function MenuPage() {
   const [query, setQuery] = useState('');
   const { count, activeOffers } = useCart();
   const [show, setShow] = useState(canShow);
+  const handheld = useHandheld();
   const endShow = useCallback(() => setShow(false), []);
   const openedHash = useRef(false);
   const pendingCategory = useRef('');
@@ -86,9 +88,12 @@ export default function MenuPage() {
 
   return (
     <div className={count ? 'menu-page has-cart' : 'menu-page'}>
-      {show
-        ? <><ShowStage onFail={endShow} /><MealPicker onSelect={selectCategory} /></>
-        : <div className="masthead cloth"><Header /><TurningTable onSelect={selectCategory} /></div>}
+      {!show && handheld
+        ? <div className="masthead cloth"><Header /><TurningTable onSelect={selectCategory} /></div>
+        : <>
+          {show ? <ShowStage onFail={endShow} /> : <div className="picker-top cloth"><Header /><h1 className="sr-only">صحتين وعافية</h1></div>}
+          <MealPicker onSelect={selectCategory} />
+        </>}
       <main ref={content} id="main-content" className="menu-content" tabIndex={-1}>
         {loading || error ? <MenuState /> : <>
           <CategorySection selected={selected} onSelect={selectCategory} query={query} onQuery={updateQuery} />
