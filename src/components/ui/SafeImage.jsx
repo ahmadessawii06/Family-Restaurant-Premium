@@ -1,7 +1,5 @@
 import { useState } from 'react';
-
-// Menu images are stored as /images/...; a site published under a sub-path needs that path in front.
-const withBase = (src) => (/^\/(?!\/)/.test(src) ? import.meta.env.BASE_URL + src.slice(1) : src);
+import { withBase } from '../../utils/images';
 
 function LoadedImage({ fallback, ...props }) {
   const [failed, setFailed] = useState(false);
