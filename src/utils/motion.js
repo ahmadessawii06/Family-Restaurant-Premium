@@ -2,8 +2,64 @@ export function prefersReducedMotion() {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+let stopGlide = () => {};
+/** Ends a glide on its way, for example when the page changes. */
+export const cancelGlide = () => stopGlide();
+
+/**
+ * Scrolls gently to an element, or to a height on the page. Long ways take a little longer, and the
+ * visitor's own scrolling always wins.
+ */
+export function glideTo(target) {
+  stopGlide();
+  const place = () => {
+    const limit = document.documentElement.scrollHeight - window.innerHeight;
+    const top = typeof target === 'number' ? target : target.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(target).scrollMarginTop) || 0);
+    return Math.max(0, Math.min(limit, top));
+  };
+  const go = (top) => window.scrollTo({ top, behavior: 'instant' });
+  if (prefersReducedMotion()) { go(place()); return; }
+
+  const from = window.scrollY;
+  const duration = Math.min(1900, 650 + Math.abs(place() - from) * 0.18);
+  const interruptions = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+  let frame;
+  let last;
+  let elapsed = 0;
+  const stop = () => {
+    cancelAnimationFrame(frame);
+    interruptions.forEach((type) => window.removeEventListener(type, stop));
+  };
+  function step(now) {
+    // A slow frame holds the glide back for a moment instead of making it jump ahead.
+    elapsed += Math.min(32, now - (last ?? now));
+    last = now;
+    if (typeof target !== 'number' && !target.isConnected) { stop(); return; }
+    const t = Math.min(1, elapsed / duration);
+    const eased = (1 - Math.cos(Math.PI * t)) / 2;
+    // The goal is measured every time, because pictures loading on the way can move it.
+    go(from + (place() - from) * eased);
+    if (t < 1) frame = requestAnimationFrame(step);
+    else stop();
+  }
+  interruptions.forEach((type) => window.addEventListener(type, stop, { passive: true }));
+  frame = requestAnimationFrame(step);
+  stopGlide = stop;
+}
+
 export function scrollToTop() {
-  window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+  glideTo(0);
+}
+
+/** Makes links to a category glide. The browser still follows the link, so the address and keyboard focus stay right. */
+export function glideOnCategoryLinks(event) {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const id = event.target.closest?.('a[href*="#category-"]')?.hash.slice(1);
+  if (!id) return;
+  requestAnimationFrame(() => {
+    const section = document.getElementById(id);
+    if (section) glideTo(section);
+  });
 }
 
 /** Sends a copy of the plate to the cart. Purely decorative: it never delays or blocks the cart update. */
