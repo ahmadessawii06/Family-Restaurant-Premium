@@ -78,20 +78,43 @@
 
 ## 🚀 التشغيل
 
-**المتطلبات:** Node.js 22.12 أو أحدث، وGit.
+<details>
+<summary><b>كيف أشغّل الموقع على جهازي؟ (مش لازم تكون مبرمج)</b></summary>
+
+<br>
+
+إذا بدك بس تشوف الموقع، ما في داعي لأي خطوة: **[افتحه من هون](https://ahmadessawii06.github.io/Family-Restaurant-Premium/)**.
+
+ولتشغّله على جهازك (ويندوز):
+
+1. نزّل **Node.js** من [nodejs.org](https://nodejs.org/) (نسخة LTS)، وثبّته بالضغط على Next للآخر.
+2. نزّل المشروع من هون: **[تنزيل ملف ZIP](https://github.com/ahmadessawii06/Family-Restaurant-Premium/archive/refs/heads/main.zip)**، وفك الضغط عنه.
+3. افتح المجلد لحد ما تشوف ملف اسمه <code dir="ltr">package.json</code>. اكبس على شريط العنوان فوق، اكتب <code dir="ltr">cmd</code> واكبس Enter. بتفتحلك شاشة سودا.
+4. انسخ هالسطر فيها واكبس Enter، واستنى لحد ما يخلص (أول مرة بس):
 
 <div dir="ltr">
 
 ```bash
-git clone https://github.com/ahmadessawii06/Family-Restaurant-Premium.git
-cd Family-Restaurant-Premium
 npm ci
+```
+
+</div>
+
+5. وبعده هاد السطر:
+
+<div dir="ltr">
+
+```bash
 npm run dev:client
 ```
 
 </div>
 
-🌐 افتح **[localhost:5173](http://localhost:5173)**. ما بدك قاعدة بيانات ولا أي إعدادات.
+6. افتح المتصفح على **[localhost:5173](http://localhost:5173)**، والموقع قدامك. 🎉
+
+خلّي الشاشة السودا مفتوحة طول ما بدك الموقع شغّال، ولتوقفه سكّرها. والمرة الجاية ابدأ من الخطوة 3 وتخطّى الخطوة 4.
+
+</details>
 
 ## ✏️ تعديل المنيو
 
