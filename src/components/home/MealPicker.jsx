@@ -6,9 +6,10 @@ import { formatCategoryCount, formatPrice } from '../../utils/format';
 import { categoryPlates, stepsFromFront } from '../../utils/picks';
 import FoodIcon from '../ui/FoodIcon';
 import Plate from '../ui/Plate';
+import PickerDishes from './PickerDishes';
 import '../../styles/picker.css';
 
-/** «شو جاي على بالك؟»: the turning table's plates in a row to swipe through. A tap on any plate goes to its category. */
+/** «شو جاي على بالك؟»: on computers, the category plates in a row to swipe through. A tap on any plate goes to its category. */
 export default function MealPicker({ onSelect }) {
   const { categories, products } = useMenu();
   const { activeOffers } = useCart();
@@ -22,6 +23,7 @@ export default function MealPicker({ onSelect }) {
 
   const front = ((turn % picks.length) + picks.length) % picks.length;
   const current = picks[front];
+  const dishes = products.filter((product) => product.categoryId === current.id && product.isAvailable).slice(0, 3);
   const move = (steps) => setTurn((value) => value + steps);
 
   function start(event) {
@@ -96,7 +98,9 @@ export default function MealPicker({ onSelect }) {
         <div key={current.id} className="picker-words" aria-live="polite">
           <h3><a href={`#category-${current.id}`} aria-label={`تصفّح قسم ${current.name}`} onClick={() => onSelect(current.id)}>{current.name}</a></h3>
           <p className="picker-meta"><span>{formatCategoryCount(current.count)}</span><span>تبدأ من <bdi dir="rtl">{formatPrice(current.from)}</bdi></span></p>
+          <a className="picker-all" href={`#category-${current.id}`} tabIndex={-1} aria-hidden="true" onClick={() => onSelect(current.id)}>شوف القسم كله<ChevronLeft size={20} strokeWidth={2.8} /></a>
         </div>
+        <PickerDishes key={`dishes-${current.id}`} dishes={dishes} />
         <p className="picker-hint" aria-hidden="true">اكبس على الصحن لتنتقل للقسم</p>
       </div>
     </section>
