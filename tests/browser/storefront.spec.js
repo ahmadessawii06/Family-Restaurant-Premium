@@ -30,8 +30,7 @@ test('turning table: arrow keys and dragging choose the category the link opens,
 });
 
 test('the table spins on arrival, settles on the first category, and never spins with reduced motion', async ({ page }) => {
-  // Without WebGL the 3D opening steps aside and the table is the first thing on the page.
-  await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+  await page.setViewportSize({ width: 390, height: 844 });
   const angle = () => page.locator('.table-intro').evaluate((element) => { const { a, b } = new DOMMatrix(getComputedStyle(element).transform); return Math.abs(Math.round(Math.atan2(b, a) * 180 / Math.PI)); });
   const running = () => page.locator('.table-intro').evaluate((element) => element.getAnimations().length);
   await page.goto('/');
@@ -62,14 +61,16 @@ test('the headline and category names are never clipped or split, and the skip l
     const layout = await page.evaluate(() => {
       const textRects = (element) => { const range = document.createRange(); range.selectNodeContents(element); return [...range.getClientRects()]; };
       const words = [...document.querySelectorAll('#hero-title span')].map((word) => textRects(word)[0]);
-      const plate = document.querySelector('.table-slot.is-front .plate').getBoundingClientRect();
+      const plate = document.querySelector('.table-slot.is-front .plate')?.getBoundingClientRect();
       return {
         titleFits: words.every((word) => word.left >= 0 && word.right <= document.documentElement.clientWidth),
-        besidePlate: innerWidth <= 860 || (words[0].left >= plate.right && words[1].right <= plate.left),
+        // Only phones and tablets have the table; a computer opens on the meal picker.
+        table: !!plate,
+        besidePlate: !plate || innerWidth <= 860 || (words[0].left >= plate.right && words[1].right <= plate.left),
         split: [...document.querySelectorAll('.category-heading h2')].filter((heading) => textRects(heading).length > 1).map((heading) => heading.textContent),
       };
     });
-    expect(layout, `${width}x${height}`).toEqual({ titleFits: true, besidePlate: true, split: [] });
+    expect(layout, `${width}x${height}`).toEqual({ table: width < 1024, titleFits: true, besidePlate: true, split: [] });
     await expect(page.locator('.skip-link')).not.toBeInViewport();
     await page.screenshot({ path: `test-results/hero-${width}.png` });
   }

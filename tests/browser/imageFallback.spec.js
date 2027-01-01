@@ -33,6 +33,8 @@ test('missing and broken category images fall back to the food icon everywhere, 
     await expect(card.locator('img')).toHaveCount(0);
   }
   await expect(strip.getByRole('link', { name: 'جنحان', exact: true }).locator('img')).toBeVisible();
+  await expect(page.locator('.picker-meal .plate > svg')).toHaveCount(2);
+  await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('.table-slot .plate > svg')).toHaveCount(2);
   await page.getByRole('button', { name: 'فتح قائمة الأقسام' }).click();
   const navigation = page.getByRole('navigation', { name: 'أقسام القائمة' });
