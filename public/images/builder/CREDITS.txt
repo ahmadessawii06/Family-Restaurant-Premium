@@ -1,0 +1,11 @@
+Cut-out pictures for building a meal
+====================================
+
+Made for this site from its own 3D models and menu photos.
+
+bread, fries, bottle   rendered from 3D models that use the scans by Arkify 3D (bread), Emm (fries)
+                       and Prakash.G (the bottle's cap), all CC BY 4.0. Links and the changes
+                       made are in public/models/show/CREDITS.txt
+bucket, sauces         rendered from the site's own 3D models
+cans, drumstick,       cut out of the site's menu and category photos
+strip, wing, sandwich
