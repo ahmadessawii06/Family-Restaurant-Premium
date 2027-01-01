@@ -75,6 +75,33 @@ test('the headline and category names are never clipped or split, and the skip l
   }
 });
 
+test('on a computer every dish card fills its row, with the price beside its button', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.category-heading h2')).toHaveCount(6);
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [861, 1024, 1200, 1366, 1440, 1600, 1700, 1920, 2560]) {
+    await page.setViewportSize({ width, height: 900 });
+    const problems = await page.evaluate(() => {
+      const box = (element) => element.getBoundingClientRect();
+      const found = [];
+      if (document.documentElement.scrollWidth > document.documentElement.clientWidth) found.push('page scrolls sideways');
+      for (const grid of document.querySelectorAll('.menu-category .product-grid, .product-grid--featured')) {
+        const edges = box(grid);
+        const last = box(grid.lastElementChild);
+        if (Math.abs(last.left - edges.left) > 2) found.push(`gap after ${grid.lastElementChild.dataset.productId}`);
+        for (const card of grid.children) {
+          const foot = box(card.querySelector('.product-foot'));
+          const price = box(card.querySelector('.product-price'));
+          const button = box(card.querySelector('.product-actions'));
+          if (foot.left < box(card).left + 8 || button.left < foot.left || price.left < button.right - 1) found.push(`price bar of ${card.closest('section').id || 'featured'} ${card.dataset.productId}: ${[box(card).left, foot.left, button.left, button.right, price.left].map(Math.round)}`);
+        }
+      }
+      return found;
+    });
+    expect(problems, `${width}px`).toEqual([]);
+  }
+});
+
 test('search finds spelling variants, explains empty results and returns to a chosen category', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
