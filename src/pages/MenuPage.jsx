@@ -12,21 +12,28 @@ import CartButton from '../components/cart/CartButton';
 import Plate from '../components/ui/Plate';
 import { useMenu } from '../context/MenuContext';
 import MenuState from '../components/ui/MenuState';
+import useHandheld from '../hooks/useHandheld';
 import { useCart } from '../context/CartContext';
-import { formatCategoryCount } from '../utils/format';
+import { formatCategoryCount, formatPrice } from '../utils/format';
+import { categoryPlates } from '../utils/picks';
 import { searchProducts } from '../utils/search';
+
+// Bread, sauces and drinks need little room, so more of them fit in a row.
+const SMALL_ICONS = ['fries', 'cup'];
 
 export default function MenuPage() {
   const { categories, products, loading, error, store } = useMenu();
   const [selected, setSelected] = useState('');
   const [query, setQuery] = useState('');
-  const { count } = useCart();
+  const { count, activeOffers } = useCart();
   const [show, setShow] = useState(canShow);
+  const handheld = useHandheld();
   const endShow = useCallback(() => setShow(false), []);
   const openedHash = useRef(false);
   const pendingCategory = useRef('');
   const content = useRef();
   const available = products.filter((product) => product.isAvailable);
+  const lowest = new Map(categoryPlates(categories, products, activeOffers).map((category) => [category.id, category.from]));
   const searching = !!query.trim();
   const results = searching ? searchProducts(available, categories, query) : [];
 
@@ -81,9 +88,12 @@ export default function MenuPage() {
 
   return (
     <div className={count ? 'menu-page has-cart' : 'menu-page'}>
-      {show
-        ? <><ShowStage onFail={endShow} /><MealPicker onSelect={selectCategory} /></>
-        : <div className="masthead cloth"><Header /><TurningTable onSelect={selectCategory} /></div>}
+      {!show && handheld
+        ? <div className="masthead cloth"><Header /><TurningTable onSelect={selectCategory} /></div>
+        : <>
+          {show ? <ShowStage onFail={endShow} /> : <div className="picker-top cloth"><Header /><h1 className="sr-only">صحتين وعافية</h1></div>}
+          <MealPicker onSelect={selectCategory} />
+        </>}
       <main ref={content} id="main-content" className="menu-content" tabIndex={-1}>
         {loading || error ? <MenuState /> : <>
           <CategorySection selected={selected} onSelect={selectCategory} query={query} onQuery={updateQuery} />
@@ -106,8 +116,8 @@ export default function MenuPage() {
             {products.length ? <OffersSection /> : <p className="store-availability-notice">القائمة قيد التحديث، جرّب مرة أخرى لاحقًا.</p>}
             {categories.map((category) => {
               const dishes = available.filter((product) => product.categoryId === category.id);
-              return <section key={category.id} id={`category-${category.id}`} data-category={category.id} className="menu-category" aria-labelledby={`heading-${category.id}`}>
-                <div className="category-heading"><h2 id={`heading-${category.id}`}>{category.name}</h2>{dishes.length > 0 && <p>{formatCategoryCount(dishes.length)}</p>}</div>
+              return <section key={category.id} id={`category-${category.id}`} data-category={category.id} className={`menu-category${SMALL_ICONS.includes(category.icon) && dishes.length > 2 ? ' is-small' : ''}`} aria-labelledby={`heading-${category.id}`}>
+                <div className="category-heading"><h2 id={`heading-${category.id}`}>{category.name}</h2>{dishes.length > 0 && <p><span>{formatCategoryCount(dishes.length)}</span><span className="category-from">تبدأ من <bdi dir="rtl">{formatPrice(lowest.get(category.id))}</bdi></span></p>}</div>
                 {dishes.length ? <ProductGrid products={dishes} /> : <p className="category-empty">ما في أصناف متوفرة بهذا القسم حاليًا.</p>}
               </section>;
             })}

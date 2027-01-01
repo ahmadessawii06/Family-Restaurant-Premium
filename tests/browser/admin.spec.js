@@ -179,8 +179,8 @@ test.describe('Admin Authentication and Dashboard', () => {
 
     // 3. Verify it shows on customer public menu
     await page.goto('/');
-    await expect(page.getByText('وجبة دجاج عائلية فاخرة')).toBeVisible();
-    await expect(page.getByText('97 ₪')).toBeVisible();
+    await expect(page.locator('.menu-sections').getByText('وجبة دجاج عائلية فاخرة')).toBeVisible();
+    await expect(page.locator('.menu-sections').getByText('97 ₪')).toBeVisible();
   });
 
   test('offers management: add offer, list, toggle active status, and reflect on customer menu', async ({ page }) => {

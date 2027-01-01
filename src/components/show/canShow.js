@@ -4,8 +4,8 @@ import { prefersReducedMotion } from '../../utils/motion';
 let finished = false;
 export function finishShow() { finished = true; }
 
-// Phones and tablets open on the turning table instead. Large tablets are as wide as a laptop, so touch tells them apart.
-const HANDHELD = '(max-width: 1023px), (max-height: 500px), (pointer: coarse)';
+// Phones and tablets open on the turning table, which computers never show. Large tablets are as wide as a laptop, so touch tells them apart.
+export const HANDHELD = '(max-width: 1023px), (max-height: 500px), (pointer: coarse)';
 
 /** The show is only for visitors who arrive at the top of the home page on a computer that can draw it. */
 export function canShow() {

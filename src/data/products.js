@@ -28,12 +28,12 @@ export const products = [
   { id: 'wjbh-jnhan-frdyh-15-jnah', name: 'وجبة جنحان فردية 15 جناح', description: '15 جناح مقرمش شامل الخبز والسلطات والصوصات', price: 35, image: '/images/menu/wjbh-jnhan-frdyh-15-jnah.webp', categoryId: 'jnhan', isAvailable: true, isFeatured: false },
 
   // إضافات
-  { id: 'khbz', name: 'خبز', description: '', price: 1, image: '/images/menu/khbz.webp', categoryId: 'adafat', isAvailable: true, isFeatured: false },
+  { id: 'khbz', name: 'خبز', description: 'خبز طري', price: 1, image: '/images/menu/khbz.webp', categoryId: 'adafat', isAvailable: true, isFeatured: false },
   { id: 'albh-sws-barbkyw', name: 'علبة صوص باربكيو', description: '2 أونصة', price: 1, image: '/images/menu/sauce-barbecue.webp', categoryId: 'adafat', isAvailable: true, isFeatured: false },
-  { id: 'albh-sws-swyt-tshyly', name: 'علبة صوص سويت تشيلي', description: '2 أونصة', price: 1, image: '/images/menu/albh-sws-swyt-tshyly.webp', categoryId: 'adafat', isAvailable: true, isFeatured: false },
+  { id: 'albh-sws-swyt-tshyly', name: 'علبة صوص تشيلي حلو', description: '2 أونصة', price: 1, image: '/images/menu/albh-sws-swyt-tshyly.webp', categoryId: 'adafat', isAvailable: true, isFeatured: false },
   { id: 'albh-sws-tshyly-har', name: 'علبة صوص تشيلي حار', description: '2 أونصة', price: 1, image: '/images/menu/sauce-hot-chili.webp', categoryId: 'adafat', isAvailable: true, isFeatured: false },
   { id: 'albh-sws-jbnh-tshydr', name: 'علبة صوص جبنة تشيدر', description: '2 أونصة', price: 2, image: '/images/menu/sauce-cheddar.webp', categoryId: 'adafat', isAvailable: true, isFeatured: false },
-  { id: 'golden-fries', name: 'بطاطا ذهبية', description: 'بطاطا ساخنة ومقرمشة مع صوص الكاتشب.', price: 10, image: '/images/fries.webp', categoryId: 'adafat', isAvailable: true, isFeatured: false },
+  { id: 'golden-fries', name: 'بطاطا ذهبية', description: 'ساخنة ومقرمشة مع كاتشب', price: 10, image: '/images/fries.webp', categoryId: 'adafat', isAvailable: true, isFeatured: false },
 
   // مشروبات
   { id: 'kwkakwla330m', name: 'كوكاكولا 330 مل', description: '', price: 3, image: '/images/menu/kwkakwla330m.webp', categoryId: 'thlajh', isAvailable: true, isFeatured: false },
