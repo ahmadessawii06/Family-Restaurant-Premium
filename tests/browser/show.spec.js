@@ -73,6 +73,30 @@ test('the meal picker turns with arrows, keys, and dragging, and a tap on a plat
   await expect(name).toHaveText('كريسبي');
 });
 
+test('buttons glide down the page instead of jumping, and the wheel takes over', async ({ page }) => {
+  await allowShow(page);
+  await page.goto('/');
+  await expect(page.locator('.show-stage')).toHaveClass(/is-ready/, { timeout: 15000 });
+  await expect(page.locator('#meal-picker')).toBeAttached();
+  await page.evaluate(() => {
+    window.stops = new Set();
+    window.addEventListener('scroll', () => window.stops.add(Math.round(window.scrollY)));
+  });
+  const order = page.getByRole('link', { name: 'اطلب الآن' });
+  const pickerTop = () => page.evaluate(() => Math.round(document.getElementById('meal-picker').getBoundingClientRect().top));
+  await order.click();
+  await expect.poll(pickerTop, { timeout: 15000 }).toBe(0);
+  await expect(page.locator('#meal-picker')).toBeFocused();
+  expect(await page.evaluate(() => window.stops.size)).toBeGreaterThan(10);
+
+  await scrollShow(page, 0);
+  await order.click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(20);
+  const stopped = await page.evaluate(() => { window.dispatchEvent(new WheelEvent('wheel')); return window.scrollY; });
+  await page.waitForTimeout(400);
+  expect(await page.evaluate(() => window.scrollY)).toBe(stopped);
+});
+
 test('on a computer the dishes under the picker can be ordered on the spot', async ({ page }) => {
   await allowShow(page);
   await page.goto('/');
