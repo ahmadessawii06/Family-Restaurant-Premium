@@ -2,19 +2,24 @@
 
 ![الصفحة الرئيسية لموقع مطعم ومطبخ العائلة](docs/images/home.webp)
 
-# 🍗 مطعم ومطبخ العائلة
+<div align="center">
 
-> **صحتين وعافية.** 🍽️
+# مطعم ومطبخ العائلة
 
-موقع عربي لتصفّح منيو المطعم وتجهيز الطلب، من الموبايل أو الكمبيوتر. فكرة التصميم سفرة العيلة: غطا طاولة مربّعات وصحون بتقلّب فيها الأقسام، وعلى التلفون سفرة حمرا بتلفّها بإصبعك.
+**بروست وكريسبي وجنحان، من السطل لسفرتك.**<br>
+قلّب المنيو، عبّي سلتك، وجهّز طلبك من التلفون أو الكمبيوتر.
 
-جرّبه من هون: **[افتح الموقع](https://ahmadessawii06.github.io/Family-Restaurant-Premium/)**
+<a href="https://ahmadessawii06.github.io/Family-Restaurant-Premium/"><img src="docs/images/open-site.webp" alt="جرّب الموقع" width="300"></a>
 
-> ⚠️ المنيو حاليًا **بيانات ثابتة بدون قاعدة بيانات**، والطلب من الموقع **تجريبي وما بيوصل المطعم**. كود الخادم ولوحة الإدارة موجودين وجاهزين للتشغيل مع MongoDB.
+### 32 صنف بـ7 أقسام، اكبس على الصحن وبتوصل لقسمه
 
-| 🍗&nbsp;الأصناف | 🗂️&nbsp;الأقسام | 📱&nbsp;أصغر&nbsp;شاشة&nbsp;مفحوصة | ✅&nbsp;الاختبارات&nbsp;الناجحة |
-| :---: | :---: | :---: | :---: |
-| **32** | **7** | **320px** | **207** |
+<p><a href="https://ahmadessawii06.github.io/Family-Restaurant-Premium/#category-brwst"><img src="docs/images/sections/brwst.webp" alt="بروست عائلي" width="22%"></a> <a href="https://ahmadessawii06.github.io/Family-Restaurant-Premium/#category-brwst-frdy"><img src="docs/images/sections/brwst-frdy.webp" alt="بروست فردي" width="22%"></a> <a href="https://ahmadessawii06.github.io/Family-Restaurant-Premium/#category-krysby"><img src="docs/images/sections/krysby.webp" alt="كريسبي" width="22%"></a> <a href="https://ahmadessawii06.github.io/Family-Restaurant-Premium/#category-jnhan"><img src="docs/images/sections/jnhan.webp" alt="جنحان" width="22%"></a></p>
+
+<p><a href="https://ahmadessawii06.github.io/Family-Restaurant-Premium/#category-sandwiches"><img src="docs/images/sections/sandwiches.webp" alt="ساندويشات" width="22%"></a> <a href="https://ahmadessawii06.github.io/Family-Restaurant-Premium/#category-adafat"><img src="docs/images/sections/adafat.webp" alt="إضافات" width="22%"></a> <a href="https://ahmadessawii06.github.io/Family-Restaurant-Premium/#category-thlajh"><img src="docs/images/sections/thlajh.webp" alt="مشروبات" width="22%"></a></p>
+
+<sub>الموقع لسا نسخة تجريبية: الطلب منه ما بيوصل المطعم.</sub>
+
+</div>
 
 ---
 
